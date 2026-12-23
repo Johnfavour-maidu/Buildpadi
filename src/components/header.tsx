@@ -8,9 +8,9 @@ export const NAV = [
   { href: "/marketplace", label: "Materials" },
   { href: "/equipment", label: "Equipment" },
   { href: "/pros", label: "Find pros" },
+  { href: "/plans", label: "House plans" },
   { href: "/jobs", label: "Jobs" },
   { href: "/services", label: "Services" },
-  { href: "/estimator", label: "Estimator" },
 ];
 
 export async function Header() {
@@ -21,7 +21,7 @@ export async function Header() {
         <Link href="/" className="flex shrink-0 items-center" aria-label="Buildpadi home">
           <Image src="/brand/logo-transparent.png" alt="Buildpadi" width={138} height={32} priority />
         </Link>
-        <nav className="hidden items-center gap-5 lg:flex">
+        <nav className="hidden items-center gap-5 xl:flex">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -32,7 +32,7 @@ export async function Header() {
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 xl:flex">
           {user ? (
             <>
               <Link href="/dashboard" className="text-sm font-medium text-navy-900">

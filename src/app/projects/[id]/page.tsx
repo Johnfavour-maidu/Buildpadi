@@ -19,6 +19,7 @@ import {
   setMilestoneProgress,
 } from "@/app/actions/projects";
 import { UpdateForm } from "./update-form";
+import { ProjectTabs } from "@/components/project-tabs";
 import { AddStageForm } from "./add-stage-form";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
         <StatusPill status={project.status} />
       </div>
+
+      <ProjectTabs projectId={project.id} active="" />
+
+      {project.status === "completed" && isOwner && (
+        <Link href={`/projects/${project.id}/handover`} className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-leaf-100 bg-leaf-50 p-4 text-sm">
+          <span><strong className="text-navy-900">Your building is complete.</strong> <span className="text-slate-600">Save the drawings, warranties and contacts, and set up upkeep reminders.</span></span>
+          <span className="font-semibold text-leaf-700">Handover →</span>
+        </Link>
+      )}
 
       {project.fromAbroad && rate && (
         <p className="mt-3 inline-flex rounded-full bg-navy-50 px-3 py-1 text-xs font-medium text-navy-700">
@@ -283,6 +293,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   Book an independent inspection
                 </Link>
                 <Link href={`/services/quality-testing?project=${project.id}`} className="btn-outline">Test materials on site</Link>
+                <Link href={`/financing/apply?project=${project.id}`} className="btn-outline">Finance this project</Link>
                 {project.status === "completed" ? (
                   <>
                     <Link href={`/services/cleanup?project=${project.id}`} className="btn-outline">Book cleanup</Link>

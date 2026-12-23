@@ -3,7 +3,7 @@
 Nigeria's construction community — buy materials from verified suppliers, hire verified
 professionals, pay safely through escrow and track building projects in one place.
 
-This repository holds **Phase 1 and Phase 2** of the web app.
+This repository holds **Phases 1, 2 and 3** of the web app.
 
 ## Phase 1 features
 
@@ -32,6 +32,20 @@ This repository holds **Phase 1 and Phase 2** of the web app.
 | Build-from-abroad mode (foreign currency, inspections) | `/abroad`, project settings |
 | Sell leftovers | `/leftovers` |
 | Cleanup & disposal | `/services/cleanup` |
+
+## Phase 3 features
+
+| Feature | Where |
+| --- | --- |
+| House plan library (architects sell plans; buyers see a build-cost estimate) | `/plans`, `/dashboard/plans` |
+| Training and badges (courses; passing awards a verified skill badge) | `/training`, `/admin/training` |
+| Smart materials store (plain-language benefits, installers) | `/smart` |
+| Pay later and financing (applications → partner lender offers) | `/financing`, `/admin/financing` |
+| Full project manager (schedule, tasks, deliveries, expenses, portfolio) | `/projects/[id]/schedule`, `/tasks`, `/materials`, `/expenses`, `/projects/overview` |
+| Handover and upkeep (records, warranties, contacts, maintenance reminders) | `/projects/[id]/handover` |
+
+Financing: Buildpadi is not a lender. Admins pass applications to licensed partners and record
+each partner's exact written offer; the app never invents rates.
 
 The five services (land checks, quality testing, cleanup, trucks, site inspections) share one
 flow: request → admin quotes on `/admin/services` → customer pays into safe hold → scheduled →
@@ -64,7 +78,8 @@ npm run dev
 - The preview database contains sample data. Every sample account, product and price is
   labelled "demo". Delete it before launch:
   `DELETE FROM price_points WHERE source = 'demo';` and remove users with emails ending
-  in `@demo.buildpadi.ng` together with their equipment, jobs, group deals and leftovers.
+  in `@demo.buildpadi.ng` together with their equipment, jobs, group deals, leftovers, smart
+  products and house plans, and delete the courses whose titles end in "(demo)".
 - Exchange rates for build-from-abroad are set by admins on `/admin`.
 
 ## Making someone an admin

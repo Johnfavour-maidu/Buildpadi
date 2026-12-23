@@ -137,6 +137,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   </SubmitButton>
                 </form>
                 <p className="text-xs text-slate-500">Your money is held by Buildpadi until you confirm delivery.</p>
+                {order.totalNaira >= 50000 && (
+                  <Link href={`/financing/apply?order=${order.id}`} className="btn-outline w-full">Pay later instead</Link>
+                )}
                 <form action={cancelOrder}>
                   <input type="hidden" name="orderId" value={order.id} />
                   <button className="w-full text-sm text-slate-500 hover:text-red-600">Cancel order</button>

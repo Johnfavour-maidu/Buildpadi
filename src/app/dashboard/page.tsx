@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, count, eq, inArray, or } from "drizzle-orm";
+import { and, asc, count, eq, inArray, lte, or } from "drizzle-orm";
+import { formatDate } from "@/lib/format";
 import { db, hasDatabase, schema } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { PageHeader, SetupNotice, StatusPill } from "@/components/ui";
@@ -33,6 +34,15 @@ export default async function DashboardPage() {
       : Promise.resolve([{ n: 0 }]),
   ]);
 
+  const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const upkeep = await db()
+    .select({ m: schema.maintenanceItems, title: projects.title })
+    .from(schema.maintenanceItems)
+    .innerJoin(projects, eq(projects.id, schema.maintenanceItems.projectId))
+    .where(and(eq(projects.ownerId, user.id), lte(schema.maintenanceItems.nextDueOn, soon)))
+    .orderBy(asc(schema.maintenanceItems.nextDueOn))
+    .limit(5);
+
   const needsProfile = (user.role === "pro" && !proProfile) || (user.role === "supplier" && !supplierProfile);
 
   const tiles = [
@@ -54,6 +64,20 @@ export default async function DashboardPage() {
               </p>
             </div>
             <Link href="/dashboard/profile" className="btn-primary">Set up profile</Link>
+          </div>
+        )}
+
+        {upkeep.length > 0 && (
+          <div className="card p-5">
+            <h2 className="font-semibold text-navy-900">Upkeep coming up</h2>
+            <ul className="mt-3 divide-y divide-slate-100 text-sm">
+              {upkeep.map(({ m, title }) => (
+                <li key={m.id} className="flex flex-wrap justify-between gap-2 py-2">
+                  <Link href={`/projects/${m.projectId}/handover`} className="text-navy-900 hover:underline">{m.title} <span className="text-slate-500">· {title}</span></Link>
+                  <span className={m.nextDueOn <= new Date().toISOString().slice(0, 10) ? "font-medium text-red-600" : "text-slate-500"}>{formatDate(m.nextDueOn)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
@@ -80,6 +104,9 @@ export default async function DashboardPage() {
               <Link href="/jobs?mine=1" className="btn-outline">Jobs I&apos;ve posted</Link>
               <Link href="/dashboard/equipment" className="btn-outline">My equipment</Link>
               <Link href="/leftovers/new" className="btn-outline">Sell leftovers</Link>
+              <Link href="/financing" className="btn-outline">Pay later & financing</Link>
+              <Link href="/training" className="btn-outline">Training & badges</Link>
+              {user.role === "pro" && <Link href="/dashboard/plans" className="btn-outline">Sell house plans</Link>}
               {user.role === "pro" && <Link href="/jobs" className="btn-outline">Find jobs to bid on</Link>}
               {user.role === "admin" && <Link href="/admin" className="btn-navy">Admin</Link>}
               {user.role !== "client" && <Link href="/dashboard/profile" className="btn-outline">Edit my profile</Link>}

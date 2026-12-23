@@ -7,6 +7,8 @@ const LINKS = [
   { href: "/marketplace", label: "Materials" },
   { href: "/group-buys", label: "Group deals" },
   { href: "/leftovers", label: "Leftover materials" },
+  { href: "/smart", label: "Smart materials" },
+  { href: "/plans", label: "House plans" },
   { href: "/equipment", label: "Rent equipment" },
   { href: "/pros", label: "Find pros" },
   { href: "/jobs", label: "Jobs & bids" },
@@ -14,6 +16,8 @@ const LINKS = [
   { href: "/estimator", label: "Cost estimator" },
   { href: "/prices", label: "Price tracker" },
   { href: "/abroad", label: "Build from abroad" },
+  { href: "/financing", label: "Pay later & financing" },
+  { href: "/training", label: "Training & badges" },
   { href: "/projects", label: "My projects" },
   { href: "/dashboard", label: "My account" },
 ];
@@ -21,7 +25,7 @@ const LINKS = [
 export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         aria-label="Menu"
         aria-expanded={open}

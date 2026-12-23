@@ -141,6 +141,11 @@ export const products = pgTable(
     /** Passed a lab test arranged through Buildpadi. */
     tested: boolean("tested").notNull().default(false),
     testedNote: text("tested_note"),
+    /** Smart / modern material shown in the smart materials store. */
+    isSmart: boolean("is_smart").notNull().default(false),
+    smartBenefit: text("smart_benefit"), // plain-language: what it does and why it helps
+    smartSavings: text("smart_savings"), // plain-language: what it saves
+    installTrade: text("install_trade"), // slug from TRADES for "find an installer"
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("products_category_idx").on(t.category)],
@@ -220,6 +225,7 @@ export const milestones = pgTable("milestones", {
   position: integer("position").notNull(),
   amountNaira: integer("amount_naira").notNull(),
   status: milestoneStatusEnum("status").notNull().default("not_started"),
+  startDate: date("start_date"),
   dueDate: date("due_date"),
 });
 
@@ -524,3 +530,223 @@ export const fxRates = pgTable("fx_rates", {
   nairaPerUnit: integer("naira_per_unit").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/* =====================================================================
+   PHASE 3
+   ===================================================================== */
+
+/* ---------- House plan library ---------- */
+
+export const housePlans = pgTable(
+  "house_plans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    architectId: uuid("architect_id")
+      .notNull()
+      .references(() => users.id),
+    title: text("title").notNull(),
+    bedrooms: integer("bedrooms").notNull(),
+    bathrooms: integer("bathrooms").notNull(),
+    floors: integer("floors").notNull(), // 1 = bungalow, 2 = duplex
+    floorAreaM2: integer("floor_area_m2").notNull(),
+    plotSize: text("plot_size"), // e.g. "fits a 50×100 ft plot"
+    style: text("style"),
+    description: text("description").notNull(),
+    priceNaira: integer("price_naira").notNull(),
+    imageUrl: text("image_url"),
+    /** Link to the full drawings, shown only to buyers. */
+    planFileUrl: text("plan_file_url").notNull(),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("house_plans_active_idx").on(t.active, t.bedrooms)],
+);
+
+export const planPurchases = pgTable(
+  "plan_purchases",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => housePlans.id),
+    buyerId: uuid("buyer_id")
+      .notNull()
+      .references(() => users.id),
+    priceNaira: integer("price_naira").notNull(),
+    reference: text("reference"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("plan_purchases_buyer_idx").on(t.buyerId)],
+);
+
+/* ---------- Training and badges ---------- */
+
+export const enrollmentStatusEnum = pgEnum("enrollment_status", ["enrolled", "paid", "passed", "not_passed", "cancelled"]);
+
+export const courses = pgTable("courses", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  trade: text("trade").notNull(),
+  provider: text("provider").notNull(), // partner school or trainer
+  city: text("city").notNull(),
+  mode: text("mode").notNull(), // "In person", "Online", "Blended"
+  description: text("description").notNull(),
+  durationWeeks: integer("duration_weeks").notNull(),
+  feeNaira: integer("fee_naira").notNull(),
+  startsOn: date("starts_on").notNull(),
+  capacity: integer("capacity").notNull(),
+  badgeLabel: text("badge_label").notNull(), // shown on profiles of those who pass
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const enrollments = pgTable(
+  "enrollments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    courseId: uuid("course_id")
+      .notNull()
+      .references(() => courses.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    status: enrollmentStatusEnum("status").notNull().default("enrolled"),
+    resultNote: text("result_note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("enrollments_course_idx").on(t.courseId)],
+);
+
+/* ---------- Pay later and financing ---------- */
+
+export const financeTypeEnum = pgEnum("finance_type", ["materials", "project"]);
+export const financeStatusEnum = pgEnum("finance_status", [
+  "submitted",
+  "reviewing",
+  "offered", // partner made an offer
+  "accepted", // applicant accepted; partner completes KYC and pays out
+  "declined", // partner declined
+  "withdrawn", // applicant withdrew or turned down the offer
+]);
+
+export const financeApplications = pgTable("finance_applications", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id),
+  type: financeTypeEnum("type").notNull(),
+  amountNaira: integer("amount_naira").notNull(),
+  tenorMonths: integer("tenor_months").notNull(),
+  purpose: text("purpose").notNull(),
+  orderId: uuid("order_id").references(() => orders.id),
+  projectId: uuid("project_id").references(() => projects.id),
+  employment: text("employment").notNull(), // salaried, self-employed, business
+  monthlyIncomeBand: text("monthly_income_band").notNull(),
+  status: financeStatusEnum("status").notNull().default("submitted"),
+  partnerName: text("partner_name"),
+  offerAmountNaira: integer("offer_amount_naira"),
+  offerMonthlyNaira: integer("offer_monthly_naira"),
+  offerTenorMonths: integer("offer_tenor_months"),
+  offerTerms: text("offer_terms"), // rate, fees and conditions in the partner's words
+  adminNote: text("admin_note"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/* ---------- Full project manager ---------- */
+
+export const projectTasks = pgTable(
+  "project_tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    milestoneId: uuid("milestone_id").references(() => milestones.id, { onDelete: "set null" }),
+    title: text("title").notNull(),
+    assignee: text("assignee"), // free text: "Site engineer", "Tunde (mason)"
+    dueDate: date("due_date"),
+    done: boolean("done").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("project_tasks_project_idx").on(t.projectId)],
+);
+
+/** Materials expected on site vs what actually arrived. */
+export const materialDeliveries = pgTable(
+  "material_deliveries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    material: text("material").notNull(),
+    unit: text("unit").notNull(),
+    quantityOrdered: integer("quantity_ordered").notNull(),
+    quantityReceived: integer("quantity_received").notNull(),
+    supplier: text("supplier"),
+    receivedOn: date("received_on").notNull(),
+    receivedBy: text("received_by"),
+    note: text("note"),
+    photoUrl: text("photo_url"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("material_deliveries_project_idx").on(t.projectId)],
+);
+
+export const projectExpenses = pgTable(
+  "project_expenses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    milestoneId: uuid("milestone_id").references(() => milestones.id, { onDelete: "set null" }),
+    category: text("category").notNull(), // materials, labour, equipment, transport, fees, other
+    description: text("description").notNull(),
+    amountNaira: integer("amount_naira").notNull(),
+    spentOn: date("spent_on").notNull(),
+    receiptUrl: text("receipt_url"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("project_expenses_project_idx").on(t.projectId)],
+);
+
+/* ---------- Handover and upkeep ---------- */
+
+export const buildingRecords = pgTable(
+  "building_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // drawing, warranty, certificate, receipt, manual, contact, other
+    title: text("title").notNull(),
+    linkUrl: text("link_url"),
+    photoUrl: text("photo_url"),
+    contactName: text("contact_name"), // supplier or installer
+    contactPhone: text("contact_phone"),
+    expiresOn: date("expires_on"), // for warranties
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("building_records_project_idx").on(t.projectId)],
+);
+
+export const maintenanceItems = pgTable(
+  "maintenance_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    everyMonths: integer("every_months").notNull(),
+    trade: text("trade"), // who to call, slug from TRADES
+    lastDoneOn: date("last_done_on"),
+    nextDueOn: date("next_due_on").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("maintenance_items_project_idx").on(t.projectId)],
+);

@@ -35,6 +35,13 @@ export default async function MarketplacePage({
       <PageHeader eyebrow="Materials marketplace" title="Buy building materials">
         Compare prices from verified suppliers. Your payment is held safely until delivery is confirmed.
       </PageHeader>
+      <div className="container-bp pt-6">
+        <div className="flex flex-wrap gap-3 text-sm">
+          <Link href="/smart" className="rounded-full bg-leaf-50 px-4 py-2 font-medium text-leaf-700 hover:bg-leaf-100">⚡ Smart materials</Link>
+          <Link href="/group-buys" className="rounded-full bg-navy-50 px-4 py-2 font-medium text-navy-700 hover:bg-navy-100">Group deals</Link>
+          <Link href="/leftovers" className="rounded-full bg-navy-50 px-4 py-2 font-medium text-navy-700 hover:bg-navy-100">Leftover materials</Link>
+        </div>
+      </div>
       <div className="container-bp grid gap-8 py-8 lg:grid-cols-[220px_1fr]">
         <aside>
           <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Categories</p>

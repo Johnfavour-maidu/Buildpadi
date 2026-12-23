@@ -133,3 +133,28 @@ export const CURRENCIES: { code: string; name: string; symbol: string }[] = [
 ];
 
 export const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+
+export const INCOME_BANDS = ["Below ₦200,000", "₦200,000 – ₦500,000", "₦500,000 – ₦1,000,000", "₦1,000,000 – ₦3,000,000", "Above ₦3,000,000"];
+
+export const EXPENSE_CATEGORIES = ["Materials", "Labour", "Equipment", "Transport", "Fees & approvals", "Other"];
+
+export const RECORD_KINDS: { slug: string; name: string }[] = [
+  { slug: "drawing", name: "Drawings & plans" },
+  { slug: "certificate", name: "Approvals & certificates" },
+  { slug: "warranty", name: "Warranties" },
+  { slug: "manual", name: "Manuals" },
+  { slug: "receipt", name: "Receipts" },
+  { slug: "contact", name: "Who did what" },
+  { slug: "other", name: "Other" },
+];
+
+/** Common upkeep jobs for a Nigerian home, suggested when a project is handed over. */
+export const MAINTENANCE_SUGGESTIONS: { title: string; everyMonths: number; trade: string }[] = [
+  { title: "Clean and disinfect the water tank", everyMonths: 6, trade: "plumber" },
+  { title: "Check roof and gutters after the rainy season", everyMonths: 12, trade: "builder" },
+  { title: "Service the generator / inverter batteries", everyMonths: 3, trade: "electrician" },
+  { title: "Check wiring, sockets and the distribution board", everyMonths: 24, trade: "electrician" },
+  { title: "Empty and inspect the septic tank", everyMonths: 24, trade: "plumber" },
+  { title: "Repaint exterior walls", everyMonths: 60, trade: "painter" },
+  { title: "Treat wood against termites", everyMonths: 24, trade: "carpenter" },
+];

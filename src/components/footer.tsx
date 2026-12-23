@@ -8,6 +8,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["/marketplace", "Buy materials"],
       ["/group-buys", "Group deals"],
       ["/leftovers", "Leftover materials"],
+      ["/smart", "Smart materials"],
       ["/equipment", "Rent equipment"],
       ["/prices", "Price tracker"],
       ["/estimator", "Cost estimator"],
@@ -20,7 +21,9 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["/jobs/new", "Post a job for bids"],
       ["/jobs", "Jobs open for bids"],
       ["/projects", "Track a project"],
+      ["/plans", "House plans"],
       ["/abroad", "Build from abroad"],
+      ["/financing", "Pay later & financing"],
     ],
   },
   {
@@ -40,6 +43,8 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["/signup?role=supplier", "Sell materials"],
       ["/signup?role=pro", "List your skills"],
       ["/dashboard/equipment", "List your equipment"],
+      ["/dashboard/plans", "Sell house plans"],
+      ["/training", "Training & badges"],
     ],
   },
 ];

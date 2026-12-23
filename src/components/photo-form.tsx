@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { compressFormPhotos } from "@/lib/compress-image";
 import { FormMessage } from "./submit-button";
 import type { FormState } from "@/app/actions/auth";
@@ -21,6 +21,10 @@ export function PhotoForm({
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state?.ok) formRef.current?.reset();
+  }, [state]);
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
@@ -29,7 +33,7 @@ export function PhotoForm({
     startTransition(() => formAction(fd));
   }
   return (
-    <form onSubmit={onSubmit} className={className}>
+    <form ref={formRef} onSubmit={onSubmit} className={className}>
       {children}
       <FormMessage state={state} />
       <button type="submit" disabled={busy || pending} className={submitClassName}>

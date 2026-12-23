@@ -28,7 +28,8 @@ export default async function ProjectsPage() {
         Follow each stage of your build, see site photos and pay one stage at a time.
       </PageHeader>
       <div className="container-bp py-8">
-        <div className="mb-6 flex justify-end">
+        <div className="mb-6 flex flex-wrap justify-end gap-2">
+          {rows.length > 1 && <Link href="/projects/overview" className="btn-outline">All projects at a glance</Link>}
           <Link href="/projects/new" className="btn-primary">+ New project</Link>
         </div>
         {rows.length === 0 ? (

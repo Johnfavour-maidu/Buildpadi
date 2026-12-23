@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { hasDatabase } from "@/lib/db";
 import { getProduct } from "@/lib/queries";
 import { getSession } from "@/lib/auth";
-import { categoryName } from "@/lib/constants";
+import { categoryName, tradeName } from "@/lib/constants";
 import { formatNaira, whatsappLink } from "@/lib/format";
 import { CheckIcon, RatingLine, SetupNotice, VerifiedBadges } from "@/components/ui";
 import { OrderForm } from "./order-form";
@@ -51,6 +51,18 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             {product.stock > 0 ? `${product.stock.toLocaleString()} ${product.unit}s available` : "Out of stock"}
           </p>
           {product.description && <p className="mt-5 leading-relaxed text-slate-600">{product.description}</p>}
+          {product.isSmart && (
+            <div className="mt-5 rounded-xl border border-leaf-100 bg-leaf-50 p-4 text-sm">
+              <p className="font-semibold text-navy-900">Why it&apos;s smart</p>
+              {product.smartBenefit && <p className="mt-1 text-slate-700">{product.smartBenefit}</p>}
+              {product.smartSavings && <p className="mt-2 font-medium text-leaf-700">💡 {product.smartSavings}</p>}
+              {product.installTrade && (
+                <Link href={`/pros?trade=${product.installTrade}`} className="mt-3 inline-block font-semibold text-leaf-700 hover:underline">
+                  Find a {tradeName(product.installTrade).toLowerCase()} to install it →
+                </Link>
+              )}
+            </div>
+          )}
 
           <div className="card mt-6 p-5">
             {product.stock > 0 ? (

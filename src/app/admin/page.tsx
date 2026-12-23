@@ -70,6 +70,16 @@ export default async function AdminPage() {
           </span>
           <span className="text-2xl font-bold text-navy-900">{openServices.length} need action →</span>
         </Link>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Link href="/admin/financing" className="card p-5 transition hover:border-leaf-500">
+            <span className="block font-semibold text-navy-900">Financing applications</span>
+            <span className="text-sm text-slate-500">Pass to partner lenders and record their offers</span>
+          </Link>
+          <Link href="/admin/training" className="card p-5 transition hover:border-leaf-500">
+            <span className="block font-semibold text-navy-900">Training</span>
+            <span className="text-sm text-slate-500">Publish courses and award skill badges</span>
+          </Link>
+        </div>
         <section>
           <h2 className="text-lg font-semibold text-navy-900">Verification requests ({pending.length})</h2>
           {pending.length === 0 ? (

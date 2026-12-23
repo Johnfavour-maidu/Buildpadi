@@ -155,6 +155,11 @@ export default async function Home() {
             ["/services/trucks", "Delivery trucks", "Tippers and trucks, booked in the app"],
             ["/services/cleanup", "Cleanup", "Post-construction cleaning and waste removal"],
             ["/abroad", "Build from abroad", "Inspections, verified photos, your currency"],
+            ["/plans", "House plans", "Ready-made designs with a cost estimate"],
+            ["/smart", "Smart materials", "Solar, insulation and more, explained simply"],
+            ["/financing", "Pay later", "Spread the cost through partner lenders"],
+            ["/training", "Training & badges", "Learn a skill and prove it on your profile"],
+            ["/projects", "Project manager", "Schedule, tasks, deliveries and expenses"],
           ].map(([href, title, body]) => (
             <Link key={href} href={href} className="card p-4 transition hover:border-leaf-500">
               <p className="text-sm font-semibold text-navy-900">{title}</p>

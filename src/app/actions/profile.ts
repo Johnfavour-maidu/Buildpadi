@@ -96,6 +96,10 @@ const productSchema = z.object({
   stock: z.coerce.number().int().min(0),
   description: z.string().trim().max(2000).optional(),
   imageUrl: optionalUrl,
+  isSmart: z.string().optional(),
+  smartBenefit: z.string().trim().max(500).optional(),
+  smartSavings: z.string().trim().max(300).optional(),
+  installTrade: z.string().trim().optional(),
 });
 
 export async function addProduct(_: FormState, formData: FormData): Promise<FormState> {
@@ -105,7 +109,21 @@ export async function addProduct(_: FormState, formData: FormData): Promise<Form
   if (!profile) return { error: "Save your business profile first" };
   const parsed = productSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  await db().insert(products).values({ supplierId: user.id, ...parsed.data, imageUrl: parsed.data.imageUrl || null });
+  const { isSmart, smartBenefit, smartSavings, installTrade, ...rest } = parsed.data;
+  const smart = isSmart === "on";
+  if (smart && !smartBenefit) return { error: "Explain in plain words what this smart material does" };
+  await db()
+    .insert(products)
+    .values({
+      supplierId: user.id,
+      ...rest,
+      imageUrl: rest.imageUrl || null,
+      isSmart: smart,
+      smartBenefit: smart ? smartBenefit || null : null,
+      smartSavings: smart ? smartSavings || null : null,
+      installTrade: smart && TRADES.some((t) => t.slug === installTrade) ? installTrade : null,
+    });
+  revalidatePath("/smart");
   revalidatePath("/dashboard/listings");
   revalidatePath("/marketplace");
   return { ok: "Product listed" };
