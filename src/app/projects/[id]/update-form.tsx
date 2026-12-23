@@ -3,23 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { addUpdate } from "@/app/actions/projects";
 import { FormMessage } from "@/components/submit-button";
-
-/** Shrink a photo to at most 1600px on its longest side so it uploads fast on mobile data. */
-async function compressImage(file: File): Promise<File> {
-  if (!file.type.startsWith("image/") || file.size < 600_000) return file;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.8));
-    return blob ? new File([blob], "site-photo.jpg", { type: "image/jpeg" }) : file;
-  } catch {
-    return file;
-  }
-}
+import { compressImage } from "@/lib/compress-image";
 
 export function UpdateForm({ projectId, stages }: { projectId: string; stages: { id: string; title: string }[] }) {
   const [state, action, pending] = useActionState(addUpdate, undefined);

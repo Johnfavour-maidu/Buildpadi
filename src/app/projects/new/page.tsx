@@ -9,8 +9,8 @@ import { NewProjectForm } from "./new-project-form";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "New project" };
 
-export default async function NewProjectPage({ searchParams }: { searchParams: Promise<{ pro?: string }> }) {
-  const { pro: proParam } = await searchParams;
+export default async function NewProjectPage({ searchParams }: { searchParams: Promise<{ pro?: string; abroad?: string }> }) {
+  const { pro: proParam, abroad } = await searchParams;
   if (!hasDatabase()) return <SetupNotice />;
   await requireUser(`/projects/new${proParam ? `?pro=${proParam}` : ""}`);
 
@@ -31,7 +31,7 @@ export default async function NewProjectPage({ searchParams }: { searchParams: P
         Set up your build in stages. You&apos;ll pay each stage into safe hold and release it only when
         you&apos;re happy with the work.
       </p>
-      <NewProjectForm pro={pro ? { ...pro, trade: tradeName(pro.trade) } : null} />
+      <NewProjectForm pro={pro ? { ...pro, trade: tradeName(pro.trade) } : null} abroad={abroad === "1"} />
     </div>
   );
 }

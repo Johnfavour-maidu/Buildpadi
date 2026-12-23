@@ -6,7 +6,7 @@ import { getProduct } from "@/lib/queries";
 import { getSession } from "@/lib/auth";
 import { categoryName } from "@/lib/constants";
 import { formatNaira, whatsappLink } from "@/lib/format";
-import { RatingLine, SetupNotice, VerifiedBadges } from "@/components/ui";
+import { CheckIcon, RatingLine, SetupNotice, VerifiedBadges } from "@/components/ui";
 import { OrderForm } from "./order-form";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +39,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         <div>
           <p className="eyebrow">{categoryName(product.category)}</p>
           <h1 className="mt-1 text-2xl font-bold text-navy-900">{product.name}</h1>
+          {product.tested && (
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-leaf-100 bg-leaf-50 px-3 py-1 text-sm font-medium text-leaf-700">
+              <CheckIcon /> Lab tested through Buildpadi{product.testedNote ? ` · ${product.testedNote}` : ""}
+            </p>
+          )}
           <p className="mt-3 text-3xl font-bold text-navy-900">
             {formatNaira(product.priceNaira)} <span className="text-base font-normal text-slate-500">per {product.unit}</span>
           </p>
@@ -70,6 +75,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <p className="text-sm text-slate-500">{supplier.city}{supplier.address ? ` · ${supplier.address}` : ""}</p>
             <div className="mt-2"><RatingLine rating={rating} /></div>
             <div className="mt-3"><VerifiedBadges badges={badges} /></div>
+            {user?.id === product.supplierId && !product.tested && (
+              <Link href={`/services/quality-testing?product=${product.id}`} className="btn-outline mt-4 w-full">
+                Get this product lab-tested
+              </Link>
+            )}
             {supplier.whatsapp && (
               <a
                 href={whatsappLink(supplier.whatsapp, `Hello, I saw "${product.name}" on Buildpadi.`)}

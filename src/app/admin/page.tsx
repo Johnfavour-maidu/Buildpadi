@@ -5,6 +5,9 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { db, hasDatabase, schema } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { formatNaira } from "@/lib/format";
+import Link from "next/link";
+import { CURRENCIES } from "@/lib/constants";
+import { getFxRates } from "@/lib/fx";
 import { PageHeader, SetupNotice, StatusPill } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -23,13 +26,27 @@ async function decideVerification(formData: FormData) {
   revalidatePath("/admin");
 }
 
+async function saveFxRate(formData: FormData) {
+  "use server";
+  const user = await requireUser();
+  if (user.role !== "admin") return;
+  const currency = String(formData.get("currency"));
+  const rate = Math.round(Number(formData.get("rate")));
+  if (!CURRENCIES.some((c) => c.code === currency) || !Number.isFinite(rate) || rate < 1) return;
+  await db()
+    .insert(schema.fxRates)
+    .values({ currency, nairaPerUnit: rate, updatedAt: new Date() })
+    .onConflictDoUpdate({ target: schema.fxRates.currency, set: { nairaPerUnit: rate, updatedAt: new Date() } });
+  revalidatePath("/admin");
+}
+
 export default async function AdminPage() {
   if (!hasDatabase()) return <SetupNotice />;
   const user = await requireUser("/admin");
   if (user.role !== "admin") notFound();
   const { verifications, users, orders } = schema;
 
-  const [pending, disputes] = await Promise.all([
+  const [pending, disputes, rentalDisputes, openServices, fx] = await Promise.all([
     db()
       .select({ v: verifications, name: users.name, email: users.email, phone: users.phone, role: users.role })
       .from(verifications)
@@ -37,12 +54,22 @@ export default async function AdminPage() {
       .where(eq(verifications.status, "pending"))
       .orderBy(desc(verifications.id)),
     db().select().from(orders).where(inArray(orders.status, ["disputed"])).orderBy(desc(orders.updatedAt)),
+    db().select().from(schema.rentals).where(eq(schema.rentals.status, "disputed")).orderBy(desc(schema.rentals.updatedAt)),
+    db().select({ id: schema.serviceRequests.id }).from(schema.serviceRequests).where(inArray(schema.serviceRequests.status, ["submitted", "paid", "scheduled"])),
+    getFxRates(),
   ]);
 
   return (
     <>
       <PageHeader eyebrow="Admin" title="Buildpadi admin" />
       <div className="container-bp space-y-10 py-8">
+        <Link href="/admin/services" className="card flex items-center justify-between p-5 transition hover:border-leaf-500">
+          <span>
+            <span className="block font-semibold text-navy-900">Service requests</span>
+            <span className="text-sm text-slate-500">Land checks, quality tests, cleanup, trucks and inspections</span>
+          </span>
+          <span className="text-2xl font-bold text-navy-900">{openServices.length} need action →</span>
+        </Link>
         <section>
           <h2 className="text-lg font-semibold text-navy-900">Verification requests ({pending.length})</h2>
           {pending.length === 0 ? (
@@ -89,6 +116,39 @@ export default async function AdminPage() {
               ))}
             </div>
           )}
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-navy-900">Equipment rental disputes ({rentalDisputes.length})</h2>
+          {rentalDisputes.length === 0 ? (
+            <p className="card mt-3 p-5 text-sm text-slate-500">No disputes.</p>
+          ) : (
+            <div className="card mt-3 divide-y divide-slate-100">
+              {rentalDisputes.map((r) => (
+                <Link key={r.id} href={`/rentals/${r.id}`} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm hover:bg-slate-50">
+                  <span>
+                    <span className="block font-medium text-navy-900">Rental #{r.id.slice(0, 8)} · {formatNaira(r.rentNaira + r.depositNaira)} held</span>
+                    <span className="text-slate-600">{r.disputeReason}</span>
+                  </span>
+                  <StatusPill status={r.status} />
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-navy-900">Exchange rates for build-from-abroad</h2>
+          <p className="text-sm text-slate-500">Indicative naira rates used to show amounts in foreign currency. Payments are still made in naira.</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {CURRENCIES.map((c) => (
+              <form key={c.code} action={saveFxRate} className="card p-4">
+                <input type="hidden" name="currency" value={c.code} />
+                <label className="label" htmlFor={`rate-${c.code}`}>₦ per 1 {c.code}</label>
+                <input id={`rate-${c.code}`} name="rate" type="number" min={1} defaultValue={fx[c.code].rate} className="input" />
+                <p className="mt-1 text-xs text-slate-500">{fx[c.code].updatedAt ? `Updated ${fx[c.code].updatedAt!.toLocaleDateString("en-NG")}` : "Default value — not set yet"}</p>
+                <button className="btn-outline mt-2 w-full py-1.5">Save</button>
+              </form>
+            ))}
+          </div>
         </section>
       </div>
     </>

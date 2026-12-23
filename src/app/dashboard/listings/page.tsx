@@ -8,6 +8,7 @@ import { categoryName } from "@/lib/constants";
 import { PageHeader, SetupNotice } from "@/components/ui";
 import { updateProductStock } from "@/app/actions/profile";
 import { AddProductForm } from "./add-product-form";
+import { GroupBuyForm } from "./group-buy-form";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My products" };
@@ -54,6 +55,7 @@ export default async function ListingsPage() {
             </div>
           )}
         </div>
+        <div className="space-y-6">
         <div className="card p-5">
           <h2 className="font-semibold text-navy-900">List a product</h2>
           {profile ? (
@@ -64,6 +66,14 @@ export default async function ListingsPage() {
               <Link href="/dashboard/profile" className="btn-primary mt-3 w-full">Set up profile</Link>
             </div>
           )}
+        </div>
+        {items.filter((p) => p.active).length > 0 && (
+          <div className="card p-5">
+            <h2 className="font-semibold text-navy-900">Start a group deal</h2>
+            <p className="text-sm text-slate-500">Offer a lower price if enough buyers order together. Nobody pays unless the target is reached.</p>
+            <GroupBuyForm products={items.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, priceNaira: p.priceNaira }))} />
+          </div>
+        )}
         </div>
       </div>
     </>

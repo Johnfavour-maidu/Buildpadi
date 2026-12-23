@@ -9,17 +9,11 @@ import { db, schema } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { testReference } from "@/lib/payments";
 import type { FormState } from "./auth";
+import { stagePlan } from "@/lib/stages";
 
 const { projects, milestones, projectUpdates, escrowLedger, reviews, proProfiles } = schema;
 
-/** A typical stage plan for a house, with the share of budget for each stage. */
-const DEFAULT_STAGES: [string, number][] = [
-  ["Foundation", 0.15],
-  ["Blockwork to roof level", 0.3],
-  ["Roofing", 0.2],
-  ["Plastering, plumbing & electrical", 0.2],
-  ["Finishing & handover", 0.15],
-];
+
 
 const projectSchema = z.object({
   title: z.string().trim().min(3, "Give your project a name"),
@@ -28,6 +22,8 @@ const projectSchema = z.object({
   budgetNaira: z.coerce.number().int().min(10000, "Enter your budget in naira"),
   proId: z.string().uuid().optional().or(z.literal("")),
   useTemplate: z.string().optional(),
+  fromAbroad: z.string().optional(),
+  homeCurrency: z.enum(["USD", "GBP", "EUR", "CAD"]).optional().or(z.literal("")),
 });
 
 export async function createProject(_: FormState, formData: FormData): Promise<FormState> {
@@ -52,20 +48,15 @@ export async function createProject(_: FormState, formData: FormData): Promise<F
       description: d.description || null,
       budgetNaira: d.budgetNaira,
       status: proId ? "active" : "planning",
+      fromAbroad: d.fromAbroad === "on",
+      homeCurrency: d.fromAbroad === "on" ? d.homeCurrency || "USD" : null,
     })
     .returning();
 
   if (d.useTemplate === "on") {
     await db()
       .insert(milestones)
-      .values(
-        DEFAULT_STAGES.map(([title, share], i) => ({
-          projectId: project.id,
-          title,
-          position: i + 1,
-          amountNaira: Math.round((d.budgetNaira * share) / 1000) * 1000,
-        })),
-      );
+      .values(stagePlan(d.budgetNaira).map((s) => ({ ...s, projectId: project.id })));
   }
   redirect(`/projects/${project.id}`);
 }

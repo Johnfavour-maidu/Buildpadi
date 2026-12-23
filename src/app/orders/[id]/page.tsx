@@ -32,17 +32,19 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!order || (order.buyerId !== user.id && order.supplierId !== user.id)) notFound();
   const isBuyer = order.buyerId === user.id;
 
-  const [items, supplier, buyer, ledger, myReview] = await Promise.all([
+  const [items, supplier, buyer, ledger, myReview, seller] = await Promise.all([
     db().select().from(orderItems).where(eq(orderItems.orderId, id)),
     db().query.supplierProfiles.findFirst({ where: eq(supplierProfiles.userId, order.supplierId) }),
     db().query.users.findFirst({ where: eq(users.id, order.buyerId) }),
     db().select().from(escrowLedger).where(eq(escrowLedger.orderId, id)).orderBy(asc(escrowLedger.createdAt)),
     db().query.reviews.findFirst({ where: and(eq(reviews.orderId, id), eq(reviews.reviewerId, user.id)) }),
+    db().query.users.findFirst({ where: eq(users.id, order.supplierId) }),
   ]);
+  const sellerName = supplier?.businessName ?? seller?.name ?? "Seller";
 
   const stepIndex = STEPS.findIndex((s) => s.key === order.status);
   const other = isBuyer
-    ? { name: supplier?.businessName ?? "Supplier", phone: supplier?.whatsapp }
+    ? { name: sellerName, phone: supplier?.whatsapp ?? seller?.phone }
     : { name: buyer?.name ?? "Buyer", phone: buyer?.phone };
 
   return (
@@ -115,9 +117,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             </div>
           )}
 
-          {isBuyer && order.status === "released" && !myReview && supplier && (
+          {isBuyer && order.status === "released" && !myReview && (
             <div className="card p-5">
-              <ReviewForm action={reviewOrder} hidden={{ orderId: order.id }} subjectName={supplier.businessName} />
+              <ReviewForm action={reviewOrder} hidden={{ orderId: order.id }} subjectName={sellerName} />
             </div>
           )}
         </div>

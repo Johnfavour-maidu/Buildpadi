@@ -6,9 +6,11 @@ import { MobileNav } from "./mobile-nav";
 
 export const NAV = [
   { href: "/marketplace", label: "Materials" },
+  { href: "/equipment", label: "Equipment" },
   { href: "/pros", label: "Find pros" },
-  { href: "/prices", label: "Price tracker" },
-  { href: "/projects", label: "My projects" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/services", label: "Services" },
+  { href: "/estimator", label: "Estimator" },
 ];
 
 export async function Header() {
@@ -19,7 +21,7 @@ export async function Header() {
         <Link href="/" className="flex shrink-0 items-center" aria-label="Buildpadi home">
           <Image src="/brand/logo-transparent.png" alt="Buildpadi" width={138} height={32} priority />
         </Link>
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-5 lg:flex">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -30,14 +32,14 @@ export async function Header() {
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {user ? (
             <>
               <Link href="/dashboard" className="text-sm font-medium text-navy-900">
                 {user.name.split(" ")[0]}
               </Link>
-              <Link href="/orders" className="text-sm text-slate-600 hover:text-navy-900">
-                Orders
+              <Link href="/projects" className="text-sm text-slate-600 hover:text-navy-900">
+                Projects
               </Link>
               <form action={logout}>
                 <button className="btn-outline py-2">Log out</button>

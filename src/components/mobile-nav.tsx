@@ -5,17 +5,23 @@ import Link from "next/link";
 
 const LINKS = [
   { href: "/marketplace", label: "Materials" },
+  { href: "/group-buys", label: "Group deals" },
+  { href: "/leftovers", label: "Leftover materials" },
+  { href: "/equipment", label: "Rent equipment" },
   { href: "/pros", label: "Find pros" },
+  { href: "/jobs", label: "Jobs & bids" },
+  { href: "/services", label: "Services" },
+  { href: "/estimator", label: "Cost estimator" },
   { href: "/prices", label: "Price tracker" },
+  { href: "/abroad", label: "Build from abroad" },
   { href: "/projects", label: "My projects" },
-  { href: "/orders", label: "My orders" },
-  { href: "/dashboard", label: "Dashboard" },
+  { href: "/dashboard", label: "My account" },
 ];
 
 export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         aria-label="Menu"
         aria-expanded={open}
@@ -28,13 +34,13 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
       </button>
       {open && (
         <div className="absolute inset-x-0 top-16 border-b border-slate-200 bg-white shadow-lg">
-          <nav className="container-bp flex flex-col py-3">
+          <nav className="container-bp flex max-h-[calc(100vh-4rem)] flex-col overflow-y-auto py-3">
             {LINKS.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 onClick={() => setOpen(false)}
-                className="py-3 text-base font-medium text-navy-900"
+                className="py-2.5 text-base font-medium text-navy-900"
               >
                 {l.label}
               </Link>

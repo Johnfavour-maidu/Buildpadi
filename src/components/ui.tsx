@@ -163,6 +163,24 @@ const STATUS_STYLES: Record<string, string> = {
   active: "bg-amber-50 text-amber-700",
   completed: "bg-leaf-50 text-leaf-700",
   paused: "bg-slate-100 text-slate-500",
+  open: "bg-leaf-50 text-leaf-700",
+  awarded: "bg-navy-50 text-navy-700",
+  closed: "bg-slate-100 text-slate-500",
+  accepted: "bg-leaf-50 text-leaf-700",
+  declined: "bg-slate-100 text-slate-500",
+  withdrawn: "bg-slate-100 text-slate-500",
+  requested: "bg-amber-50 text-amber-700",
+  confirmed: "bg-sky-50 text-sky-700",
+  paid: "bg-navy-50 text-navy-700",
+  on_hire: "bg-amber-50 text-amber-700",
+  returned: "bg-sky-50 text-sky-700",
+  quoted: "bg-sky-50 text-sky-700",
+  scheduled: "bg-amber-50 text-amber-700",
+  available: "bg-leaf-50 text-leaf-700",
+  reserved: "bg-amber-50 text-amber-700",
+  sold: "bg-slate-100 text-slate-500",
+  succeeded: "bg-leaf-50 text-leaf-700",
+  failed: "bg-slate-100 text-slate-500",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -181,12 +199,30 @@ const STATUS_LABELS: Record<string, string> = {
   active: "Active",
   completed: "Completed",
   paused: "Paused",
+  open: "Open for bids",
+  awarded: "Awarded",
+  closed: "Closed",
+  accepted: "Accepted",
+  declined: "Declined",
+  withdrawn: "Withdrawn",
+  requested: "Requested",
+  confirmed: "Confirmed · awaiting payment",
+  paid: "Paid · held safely",
+  on_hire: "On hire",
+  returned: "Returned · awaiting check",
+  quoted: "Quote ready",
+  scheduled: "Scheduled",
+  available: "Available",
+  reserved: "Reserved",
+  sold: "Sold",
+  succeeded: "Target reached",
+  failed: "Target not reached",
 };
 
-export function StatusPill({ status }: { status: string }) {
+export function StatusPill({ status, label }: { status: string; label?: string }) {
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_STYLES[status] ?? "bg-slate-100"}`}>
-      {STATUS_LABELS[status] ?? status}
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${STATUS_STYLES[status] ?? "bg-slate-100"}`}>
+      {label ?? STATUS_LABELS[status] ?? status}
     </span>
   );
 }

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { db, hasDatabase, schema } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { tradeName } from "@/lib/constants";
+import { SERVICES, tradeName } from "@/lib/constants";
+import { formatForeign, getFxRates } from "@/lib/fx";
 import { formatDate, formatDateTime, formatNaira, whatsappLink } from "@/lib/format";
 import { SetupNotice, StatusPill } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -35,7 +36,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const isOwner = project.ownerId === user.id;
   const canReport = project.proId === user.id || (isOwner && !project.proId);
 
-  const [stages, updates, pro, owner, myReview] = await Promise.all([
+  const [stages, updates, pro, owner, myReview, services, fx] = await Promise.all([
     db().select().from(milestones).where(eq(milestones.projectId, id)).orderBy(asc(milestones.position)),
     db()
       .select({ update: projectUpdates, authorName: users.name })
@@ -54,7 +55,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       : Promise.resolve(null),
     db().query.users.findFirst({ where: eq(users.id, project.ownerId) }),
     db().query.reviews.findFirst({ where: and(eq(reviews.projectId, id), eq(reviews.reviewerId, user.id)) }),
+    isOwner
+      ? db().select().from(schema.serviceRequests).where(eq(schema.serviceRequests.projectId, id)).orderBy(desc(schema.serviceRequests.createdAt))
+      : Promise.resolve([]),
+    project.fromAbroad ? getFxRates() : Promise.resolve(null),
   ]);
+  const currency = project.fromAbroad ? (project.homeCurrency ?? "USD") : null;
+  const rate = currency && fx ? fx[currency].rate : null;
+  const foreign = (n: number) => (currency && rate ? formatForeign(n, currency, rate) : null);
 
   const planned = stages.reduce((t, s) => t + s.amountNaira, 0);
   const paidOut = stages.filter((s) => s.status === "approved").reduce((t, s) => t + s.amountNaira, 0);
@@ -76,13 +84,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <StatusPill status={project.status} />
       </div>
 
+      {project.fromAbroad && rate && (
+        <p className="mt-3 inline-flex rounded-full bg-navy-50 px-3 py-1 text-xs font-medium text-navy-700">
+          Building from abroad · amounts also shown in {currency} at an indicative ₦{rate.toLocaleString()} per {currency}
+        </p>
+      )}
+
       {/* Summary */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Progress", `${pct}%`, `${done} of ${stages.length} stages approved`],
-          ["Budget", formatNaira(project.budgetNaira), planned !== project.budgetNaira ? `${formatNaira(planned)} planned in stages` : "All planned in stages"],
-          ["Held safely", formatNaira(held), "Paid in, waiting for approval"],
-          ["Paid out", formatNaira(paidOut), "Released for approved stages"],
+          ["Budget", formatNaira(project.budgetNaira), foreign(project.budgetNaira) ? `≈ ${foreign(project.budgetNaira)}` : planned !== project.budgetNaira ? `${formatNaira(planned)} planned in stages` : "All planned in stages"],
+          ["Held safely", formatNaira(held), foreign(held) ? `≈ ${foreign(held)} · waiting for approval` : "Paid in, waiting for approval"],
+          ["Paid out", formatNaira(paidOut), foreign(paidOut) ? `≈ ${foreign(paidOut)} · approved stages` : "Released for approved stages"],
         ].map(([label, value, sub]) => (
           <div key={label} className="card p-4">
             <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">{label}</p>
@@ -122,6 +136,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                           <p className="font-medium text-navy-900">{s.title}</p>
                           <p className="text-xs text-slate-500">
                             {formatNaira(s.amountNaira)}
+                            {foreign(s.amountNaira) ? ` (≈ ${foreign(s.amountNaira)})` : ""}
                             {s.dueDate ? ` · due ${formatDate(s.dueDate)}` : ""}
                           </p>
                         </div>
@@ -246,6 +261,39 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               )
             )}
           </div>
+          {isOwner && (
+            <div className="card p-5 text-sm">
+              <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                {project.fromAbroad ? "Eyes on your site" : "Helpful services"}
+              </p>
+              {services.length > 0 && (
+                <ul className="mt-2 space-y-2">
+                  {services.map((r) => (
+                    <li key={r.id}>
+                      <Link href={`/requests/${r.id}`} className="flex items-center justify-between gap-2 hover:underline">
+                        <span className="text-navy-900">{SERVICES[r.type].name}</span>
+                        <StatusPill status={r.status} label={r.status === "submitted" ? "Received" : undefined} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-3 grid gap-2">
+                <Link href={`/services/site-inspection?project=${project.id}`} className={project.fromAbroad ? "btn-primary" : "btn-outline"}>
+                  Book an independent inspection
+                </Link>
+                <Link href={`/services/quality-testing?project=${project.id}`} className="btn-outline">Test materials on site</Link>
+                {project.status === "completed" ? (
+                  <>
+                    <Link href={`/services/cleanup?project=${project.id}`} className="btn-outline">Book cleanup</Link>
+                    <Link href={`/leftovers/new?project=${project.id}`} className="btn-outline">Sell leftover materials</Link>
+                  </>
+                ) : (
+                  <Link href={`/services/trucks?project=${project.id}`} className="btn-outline">Book a truck</Link>
+                )}
+              </div>
+            </div>
+          )}
           {isOwner && pro && done > 0 && !myReview && (
             <div className="card p-5">
               <ReviewForm action={reviewProject} hidden={{ projectId: project.id }} subjectName={pro.name} />

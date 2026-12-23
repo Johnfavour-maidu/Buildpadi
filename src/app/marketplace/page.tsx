@@ -91,6 +91,7 @@ export default async function MarketplacePage({
                   )}
                   <div className="flex flex-1 flex-col p-4">
                     <p className="font-medium text-navy-900">{p.name}</p>
+                    {p.tested && <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-leaf-50 px-2 py-0.5 text-xs font-medium text-leaf-700"><CheckIcon /> Lab tested</span>}
                     <p className="mt-1 text-lg font-bold text-navy-900">
                       {formatNaira(p.priceNaira)} <span className="text-sm font-normal text-slate-500">/ {p.unit}</span>
                     </p>

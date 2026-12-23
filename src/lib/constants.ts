@@ -51,3 +51,85 @@ export function categoryName(slug: string) {
 export function materialInfo(key: string) {
   return TRACKED_MATERIALS.find((m) => m.key === key);
 }
+
+/* ---------- Phase 2 ---------- */
+
+export const EQUIPMENT_CATEGORIES: { slug: string; name: string }[] = [
+  { slug: "concrete-mixer", name: "Concrete mixers" },
+  { slug: "vibrator-compactor", name: "Vibrators & compactors" },
+  { slug: "scaffolding", name: "Scaffolding & props" },
+  { slug: "tile-tools", name: "Tile cutters & tools" },
+  { slug: "generator", name: "Generators" },
+  { slug: "excavator", name: "Excavators & loaders" },
+  { slug: "crane", name: "Cranes & lifting" },
+  { slug: "pump", name: "Water pumps" },
+  { slug: "power-tools", name: "Power tools" },
+];
+
+export function equipmentCategoryName(slug: string) {
+  return EQUIPMENT_CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
+}
+
+export type ServiceType = "land_check" | "quality_test" | "cleanup" | "truck" | "site_inspection";
+
+export const SERVICES: Record<
+  ServiceType,
+  { slug: string; name: string; short: string; intro: string; detailsPrompt: string }
+> = {
+  land_check: {
+    slug: "land-check",
+    name: "Land & document checks",
+    short: "Confirm the land is genuine and your approvals are in order before you build.",
+    intro:
+      "Our partner lawyers and surveyors check the land registry, survey plan and building approval, then send you a written report. This protects you from land disputes, fake titles and demolition.",
+    detailsPrompt: "Plot size, title type (C of O, Governor's consent, etc.), seller's name, anything you've been told about the land",
+  },
+  quality_test: {
+    slug: "quality-testing",
+    name: "Material quality testing",
+    short: "Send blocks, rods or concrete samples to a lab before they go into your building.",
+    intro:
+      "Weak blocks and under-sized rods are a major cause of building collapse. We collect samples from your site or supplier, test them at a partner lab and send you the results. Products that pass get a \u201ctested\u201d badge on Buildpadi.",
+    detailsPrompt: "Which materials (e.g. 9-inch blocks, 12mm rods, concrete cubes), how many samples, where they are",
+  },
+  cleanup: {
+    slug: "cleanup",
+    name: "Cleanup & waste disposal",
+    short: "Post-construction cleaning, rubble removal and responsible disposal.",
+    intro:
+      "Book licensed cleaning and waste companies to clean your finished building and take rubble away properly. Anything still usable can go to \u201cSell leftovers\u201d first.",
+    detailsPrompt: "Size of the building, what needs clearing (rubble, cement bags, packaging), whether you need a skip",
+  },
+  truck: {
+    slug: "trucks",
+    name: "Delivery trucks",
+    short: "Book a tipper or truck to move materials to site or carry rubble away.",
+    intro:
+      "Tell us what you're moving and where, and we'll match you with a truck. You see the price before you pay, and payment is held until the job is done.",
+    detailsPrompt: "What you're moving and roughly how much (e.g. 20 tons of sand, 500 blocks)",
+  },
+  site_inspection: {
+    slug: "site-inspection",
+    name: "Independent site inspection",
+    short: "An independent inspector visits your site and reports back with photos and video.",
+    intro:
+      "An inspector who doesn't work for your builder visits the site, checks progress against your plan and sends you a report with photos and a video walkthrough. Ideal if you're building from abroad.",
+    detailsPrompt: "What you want checked (e.g. progress against the plan, rod spacing before casting, quality of blockwork)",
+  },
+};
+
+export function serviceBySlug(slug: string) {
+  const entry = Object.entries(SERVICES).find(([, v]) => v.slug === slug);
+  return entry ? { type: entry[0] as ServiceType, ...entry[1] } : null;
+}
+
+export const TRUCK_TYPES = ["Tipper (20–30 tons)", "Flatbed truck", "Mini truck / pickup", "Water tanker"];
+
+export const CURRENCIES: { code: string; name: string; symbol: string }[] = [
+  { code: "USD", name: "US dollar", symbol: "$" },
+  { code: "GBP", name: "British pound", symbol: "£" },
+  { code: "EUR", name: "Euro", symbol: "€" },
+  { code: "CAD", name: "Canadian dollar", symbol: "C$" },
+];
+
+export const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);

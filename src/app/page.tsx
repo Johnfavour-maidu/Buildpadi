@@ -140,6 +140,30 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* More ways */}
+      <section className="container-bp pb-16">
+        <h2 className="text-xl font-bold text-navy-900">More ways Buildpadi helps</h2>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {[
+            ["/estimator", "Cost estimator", "A rough cost for your building at this week's prices"],
+            ["/jobs/new", "Contractor bids", "Post once, compare offers side by side"],
+            ["/equipment", "Rent equipment", "Mixers, scaffolding, generators and more"],
+            ["/group-buys", "Group deals", "Buy together for bulk prices"],
+            ["/leftovers", "Leftover materials", "Buy or sell what's left after a build"],
+            ["/services/land-check", "Land checks", "Confirm the land and papers are genuine"],
+            ["/services/quality-testing", "Material testing", "Lab tests for blocks, rods and concrete"],
+            ["/services/trucks", "Delivery trucks", "Tippers and trucks, booked in the app"],
+            ["/services/cleanup", "Cleanup", "Post-construction cleaning and waste removal"],
+            ["/abroad", "Build from abroad", "Inspections, verified photos, your currency"],
+          ].map(([href, title, body]) => (
+            <Link key={href} href={href} className="card p-4 transition hover:border-leaf-500">
+              <p className="text-sm font-semibold text-navy-900">{title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">{body}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Trust strip */}
       <section className="bg-navy-50/60">
         <div className="container-bp grid gap-8 py-14 md:grid-cols-3">

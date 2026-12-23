@@ -74,6 +74,14 @@ export default async function DashboardPage() {
               <Link href="/projects/new" className="btn-outline">Start a project</Link>
               <Link href="/pros" className="btn-outline">Find a professional</Link>
               <Link href="/prices" className="btn-outline">Check prices</Link>
+              <Link href="/orders" className="btn-outline">My orders</Link>
+              <Link href="/rentals" className="btn-outline">My rentals</Link>
+              <Link href="/requests" className="btn-outline">My service requests</Link>
+              <Link href="/jobs?mine=1" className="btn-outline">Jobs I&apos;ve posted</Link>
+              <Link href="/dashboard/equipment" className="btn-outline">My equipment</Link>
+              <Link href="/leftovers/new" className="btn-outline">Sell leftovers</Link>
+              {user.role === "pro" && <Link href="/jobs" className="btn-outline">Find jobs to bid on</Link>}
+              {user.role === "admin" && <Link href="/admin" className="btn-navy">Admin</Link>}
               {user.role !== "client" && <Link href="/dashboard/profile" className="btn-outline">Edit my profile</Link>}
               {user.role === "supplier" && <Link href="/dashboard/listings" className="btn-outline">Manage products</Link>}
               {user.role === "pro" && <Link href={`/pros/${user.id}`} className="btn-outline">View my public profile</Link>}

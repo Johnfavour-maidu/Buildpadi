@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { CURRENCIES } from "@/lib/constants";
 import { createProject } from "@/app/actions/projects";
 import { FormMessage, SubmitButton } from "@/components/submit-button";
 
-export function NewProjectForm({ pro }: { pro: { id: string; name: string; trade: string } | null }) {
+export function NewProjectForm({ pro, abroad: initialAbroad }: { pro: { id: string; name: string; trade: string } | null; abroad?: boolean }) {
   const [state, action] = useActionState(createProject, undefined);
+  const [abroad, setAbroad] = useState(Boolean(initialAbroad));
   return (
     <form action={action} className="card mt-6 space-y-4 p-6">
       {pro && (
@@ -40,6 +42,23 @@ export function NewProjectForm({ pro }: { pro: { id: string; name: string; trade
           </span>
         </span>
       </label>
+      <label className="flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+        <input type="checkbox" name="fromAbroad" checked={abroad} onChange={(e) => setAbroad(e.target.checked)} className="mt-0.5 accent-leaf-500" />
+        <span>
+          <span className="font-medium text-navy-900">I&apos;m building from abroad</span>
+          <span className="block text-slate-500">See amounts in your currency too, and book independent site inspections.</span>
+        </span>
+      </label>
+      {abroad && (
+        <div>
+          <label className="label" htmlFor="homeCurrency">Your currency</label>
+          <select id="homeCurrency" name="homeCurrency" className="input" defaultValue="USD">
+            {CURRENCIES.map((c) => (
+              <option key={c.code} value={c.code}>{c.name} ({c.code})</option>
+            ))}
+          </select>
+        </div>
+      )}
       <FormMessage state={state} />
       <SubmitButton className="btn-primary w-full" pendingText="Creating…">Create project</SubmitButton>
     </form>

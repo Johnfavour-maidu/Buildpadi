@@ -9,7 +9,15 @@ import { requireUser } from "@/lib/auth";
 import { testReference } from "@/lib/payments";
 import type { FormState } from "./auth";
 
-const { orders, orderItems, products, escrowLedger, reviews } = schema;
+const { orders, orderItems, products, escrowLedger, reviews, leftovers } = schema;
+
+/** Keep leftover lots in step with the order that bought them. */
+async function syncLeftovers(orderId: string, status: "sold" | "available") {
+  const items = await db().select({ leftoverId: orderItems.leftoverId }).from(orderItems).where(eq(orderItems.orderId, orderId));
+  for (const it of items) {
+    if (it.leftoverId) await db().update(leftovers).set({ status }).where(eq(leftovers.id, it.leftoverId));
+  }
+}
 
 const orderSchema = z.object({
   productId: z.string().uuid(),
@@ -106,6 +114,7 @@ export async function releaseOrder(formData: FormData) {
     amountNaira: order.totalNaira,
     reference: testReference("REL"),
   });
+  await syncLeftovers(order.id, "sold");
   await touch(order.id, { status: "released" });
 }
 
@@ -121,6 +130,7 @@ export async function cancelOrder(formData: FormData) {
   const user = await requireUser();
   const order = await loadOrder(String(formData.get("orderId")));
   if (order.buyerId !== user.id || order.status !== "awaiting_payment") return;
+  await syncLeftovers(order.id, "available");
   await touch(order.id, { status: "cancelled" });
 }
 

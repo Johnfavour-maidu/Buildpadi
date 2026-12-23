@@ -153,6 +153,7 @@ export async function listProducts(filters: { category?: string; city?: string; 
       priceNaira: products.priceNaira,
       stock: products.stock,
       imageUrl: products.imageUrl,
+      tested: products.tested,
       supplierId: products.supplierId,
       supplierName: supplierProfiles.businessName,
       city: supplierProfiles.city,
