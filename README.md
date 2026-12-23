@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Buildpadi
 
-## Getting Started
+Nigeria's construction community — buy materials from verified suppliers, hire verified
+professionals, pay safely through escrow and track building projects in one place.
 
-First, run the development server:
+This repository holds **Phase 1** of the web app.
+
+## Phase 1 features
+
+| Feature | Where |
+| --- | --- |
+| Price tracker (weekly material prices by city) | `/prices` |
+| Find pros and artisans (directory, profiles, portfolio, reviews) | `/pros`, `/pros/[id]` |
+| Materials marketplace (listings, ordering) | `/marketplace`, `/marketplace/[id]` |
+| Safe payments / escrow (orders and project stages) | `/orders/[id]`, `/projects/[id]` |
+| Basic project tracker (stages, site photos with time and location) | `/projects` |
+| Verified profiles (badges, verification requests, admin review) | `/dashboard`, `/admin` |
+| Ratings and reviews (only after a completed order or approved stage) | orders and projects |
+| WhatsApp access (click-to-chat on every profile, product and order) | throughout |
+
+> **Payments run in test mode.** Money movements are recorded in `escrow_ledger` with
+> `TEST-` references and nothing is charged. `src/lib/payments.ts` is where a licensed
+> provider such as Paystack gets connected before launch.
+
+## Stack
+
+- Next.js 15 (App Router, server actions) + TypeScript + Tailwind CSS v4
+- Neon Postgres via Drizzle ORM (`src/lib/db/schema.ts`)
+- Email + password auth with signed session cookies (`src/lib/auth.ts`)
+- Vercel Blob for site photo uploads
+- Hosted on Vercel
+
+## Run locally
 
 ```bash
+cp .env.example .env.local   # fill in DATABASE_URL and AUTH_SECRET
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Schema: `src/lib/db/schema.ts`
+- Migrations: `drizzle/` (generate with `npx drizzle-kit generate`, apply with `npx drizzle-kit migrate`)
+- The preview database contains sample data. Every sample account, product and price is
+  labelled "demo". Delete it before launch:
+  `DELETE FROM price_points WHERE source = 'demo';` and remove users with emails ending
+  in `@demo.buildpadi.ng`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Making someone an admin
 
-## Learn More
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Admins see `/admin`, where they approve verification requests and see disputes.

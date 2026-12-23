@@ -1,26 +1,67 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-navy-50: #eef2f9;
+  --color-navy-100: #d6deee;
+  --color-navy-200: #a9b8d8;
+  --color-navy-600: #1c3a78;
+  --color-navy-700: #142d61;
+  --color-navy-800: #0f2556;
+  --color-navy-900: #0b2150;
+  --color-navy-950: #071535;
+
+  --color-leaf-50: #e8f8f2;
+  --color-leaf-100: #c6eedf;
+  --color-leaf-500: #04a57a;
+  --color-leaf-600: #038b67;
+  --color-leaf-700: #036f52;
+
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-white text-slate-800 antialiased;
+  font-family: var(--font-sans);
 }
+
+/* Small reusable pieces */
+@utility container-bp {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-leaf-500 text-white hover:bg-leaf-600;
+}
+
+@utility btn-navy {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-navy-900 text-white hover:bg-navy-800;
+}
+
+@utility btn-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-navy-900 hover:border-navy-900;
+}
+
+@utility card {
+  @apply rounded-xl border border-slate-200 bg-white;
+}
+
+@utility input {
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 focus:outline-none;
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-slate-700;
+}
+
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-wider text-leaf-600 uppercase;
+}
+
