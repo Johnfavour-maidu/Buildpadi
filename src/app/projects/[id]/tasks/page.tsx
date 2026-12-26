@@ -64,7 +64,7 @@ export default async function TasksPage({ params }: { params: Promise<{ id: stri
                         <form action={deleteTask}>
                           <input type="hidden" name="projectId" value={project.id} />
                           <input type="hidden" name="taskId" value={t.id} />
-                          <button className="text-xs text-slate-400 hover:text-red-600" aria-label="Delete task">✕</button>
+                          <button className="btn-icon" aria-label="Delete task">✕</button>
                         </form>
                       </li>
                     );

@@ -105,7 +105,7 @@ export default async function GroupBuyPage({ params }: { params: Promise<{ id: s
               ) : gb.status === "open" ? (
                 <form action={leaveGroupBuy}>
                   <input type="hidden" name="groupBuyId" value={gb.id} />
-                  <button className="text-sm text-slate-500 hover:text-red-600">Leave this deal</button>
+                  <button className="btn-quiet ">Leave this deal</button>
                 </form>
               ) : (
                 <p className="text-sm text-slate-600">The target wasn&apos;t reached, so you weren&apos;t charged.</p>

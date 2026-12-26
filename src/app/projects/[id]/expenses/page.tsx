@@ -100,7 +100,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ id: s
                       <form action={deleteExpense}>
                         <input type="hidden" name="projectId" value={project.id} />
                         <input type="hidden" name="expenseId" value={r.id} />
-                        <button className="text-xs text-slate-400 hover:text-red-600" aria-label="Delete expense">✕</button>
+                        <button className="btn-icon" aria-label="Delete expense">✕</button>
                       </form>
                     </div>
                   </div>

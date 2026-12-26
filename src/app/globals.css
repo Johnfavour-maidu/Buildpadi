@@ -33,28 +33,30 @@ body {
   @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
 }
 
+/* Buttons: pill-shaped, lift on hover, press down on click */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
 }
 
 @utility btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-leaf-500 text-white hover:bg-leaf-600;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm shadow-leaf-500/30 transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-leaf-500/30 active:translate-y-0 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 bg-leaf-500 text-white hover:bg-leaf-600;
 }
 
 @utility btn-navy {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-navy-900 text-white hover:bg-navy-800;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-lg hover:shadow-navy-900/20 active:translate-y-0 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 bg-navy-900 text-white hover:bg-navy-800;
 }
 
 @utility btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 border border-slate-300 bg-white text-navy-900 hover:border-navy-900;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 border-2 border-navy-900/15 bg-white text-navy-900 hover:border-navy-900;
 }
 
+/* Cards: clear border, soft shadow */
 @utility card {
-  @apply rounded-xl border border-slate-200 bg-white;
+  @apply rounded-2xl border border-slate-200 bg-white shadow-sm shadow-navy-900/5 transition duration-300 ease-out;
 }
 
 @utility input {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 focus:outline-none;
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100 focus:outline-none;
 }
 
 @utility label {
@@ -65,3 +67,122 @@ body {
   @apply text-xs font-semibold tracking-wider text-leaf-600 uppercase;
 }
 
+/* Clickable cards lift and turn green at the edge */
+a.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-leaf-500);
+  box-shadow: 0 12px 28px -10px rgb(11 33 80 / 0.18);
+}
+
+/* ---------- Motion ---------- */
+@keyframes bp-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes bp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes bp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes bp-pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(4 165 122 / 0.55); }
+  50% { box-shadow: 0 0 0 6px rgb(4 165 122 / 0); }
+}
+@keyframes bp-drift {
+  from { background-position: 0 0; }
+  to { background-position: 56px 56px; }
+}
+
+/* Every page slides in gently when you arrive */
+.page-in { animation: bp-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* One-off entrance animations, with optional delays */
+.anim-up { animation: bp-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-in { animation: bp-fade-in 0.9s ease-out both; }
+.anim-float { animation: bp-float 6s ease-in-out infinite; }
+.anim-pulse-dot { animation: bp-pulse-dot 2s ease-in-out infinite; }
+.anim-drift { animation: bp-drift 6s linear infinite; }
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.45s; }
+
+/* Scroll reveal: added by the ScrollReveal script to cards and headings below the fold */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.reveal.reveal-in { opacity: 1; transform: none; }
+a.card.reveal.reveal-in:hover { transform: translateY(-4px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* Header links: a green underline grows in on hover */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-leaf-500);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease-out;
+}
+.nav-link:hover::after { transform: scaleX(1); }
+
+/* ---------- Animated hero ---------- */
+@keyframes bp-glow { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes bp-dust { 0%, 100% { transform: translateY(0); opacity: 0.25; } 50% { transform: translateY(-14px); opacity: 0.8; } }
+@keyframes bp-trolley { 0%, 100% { transform: translateX(-50px); } 50% { transform: translateX(40px); } }
+@keyframes bp-hook { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(30px) rotate(2deg); } 75% { transform: translateY(10px) rotate(-2deg); } }
+@keyframes bp-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.hero-glow { transform-origin: center; transform-box: fill-box; animation: bp-glow 5s ease-in-out infinite; }
+.hero-dust { animation: bp-dust 5s ease-in-out infinite; }
+.hero-trolley { animation: bp-trolley 7s ease-in-out infinite; }
+.hero-hook { transform-origin: 259px 77px; animation: bp-hook 3.5s ease-in-out infinite; }
+.hero-chip {
+  @apply inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/95 px-3 py-1.5 text-xs font-semibold text-navy-900 shadow-lg shadow-black/25 backdrop-blur sm:text-sm;
+}
+.hero-chip-dot { @apply flex h-5 w-5 items-center justify-center rounded-full text-[10px] text-white; }
+.marquee { animation: bp-marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Show the finished house instead of the build loop */
+  .hero-scene *, .bp-roll, .marquee { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .hero-scene .hw1, .hero-scene .hw2, .hero-scene .hw3 { fill: #fcd34d; }
+}
+
+/* ---------- Extra button styles ---------- */
+/* Quiet actions (cancel, remove, withdraw) still look like buttons */
+@utility btn-quiet {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-red-200 hover:bg-red-50 hover:text-red-600 active:translate-y-0 active:scale-[0.97];
+}
+/* Small round icon buttons (✕) */
+@utility btn-icon {
+  @apply inline-flex h-7 w-7 items-center justify-center rounded-full border border-transparent text-xs text-slate-400 transition duration-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600 active:scale-90;
+}
+/* Filter chips and pills */
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf-500 hover:text-leaf-700 hover:shadow-sm active:scale-[0.97];
+}
+@utility chip-active {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-navy-900 bg-navy-900 px-4 py-2 text-sm font-medium text-white shadow-sm;
+}

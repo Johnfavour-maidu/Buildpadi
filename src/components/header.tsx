@@ -26,7 +26,7 @@ export async function Header() {
             <Link
               key={n.href}
               href={n.href}
-              className="text-sm font-medium text-slate-600 hover:text-navy-900"
+              className="nav-link text-sm font-medium text-slate-600 transition-colors hover:text-navy-900"
             >
               {n.label}
             </Link>

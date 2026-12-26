@@ -80,7 +80,7 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
                   </form>
                   <form action={cancelEnrollment}>
                     <input type="hidden" name="enrollmentId" value={active.id} />
-                    <button className="w-full text-sm text-slate-500 hover:text-red-600">Cancel</button>
+                    <button className="btn-quiet w-full ">Cancel</button>
                   </form>
                 </>
               )}

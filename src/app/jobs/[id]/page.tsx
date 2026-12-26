@@ -156,7 +156,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               {job.status === "open" && (
                 <form action={closeJob} className="mt-4">
                   <input type="hidden" name="jobId" value={job.id} />
-                  <button className="text-sm text-slate-500 hover:text-red-600">Close without choosing</button>
+                  <button className="btn-quiet ">Close without choosing</button>
                 </form>
               )}
             </div>
@@ -175,7 +175,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               {myBid.bid.status === "submitted" && (
                 <form action={withdrawBid} className="mt-4">
                   <input type="hidden" name="bidId" value={myBid.bid.id} />
-                  <button className="text-sm text-slate-500 hover:text-red-600">Withdraw bid</button>
+                  <button className="btn-quiet ">Withdraw bid</button>
                 </form>
               )}
             </div>

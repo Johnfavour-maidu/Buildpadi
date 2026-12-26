@@ -111,7 +111,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
             {["submitted", "quoted"].includes(r.status) && r.userId === user.id && (
               <form action={cancelService}>
                 <input type="hidden" name="requestId" value={r.id} />
-                <button className="w-full text-slate-500 hover:text-red-600">Cancel request</button>
+                <button className="btn-quiet w-full ">Cancel request</button>
               </form>
             )}
             {r.status === "cancelled" && <p className="text-slate-500">This request was cancelled.</p>}

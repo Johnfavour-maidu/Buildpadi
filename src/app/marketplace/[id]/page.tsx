@@ -8,6 +8,7 @@ import { categoryName, tradeName } from "@/lib/constants";
 import { formatNaira, whatsappLink } from "@/lib/format";
 import { CheckIcon, RatingLine, SetupNotice, VerifiedBadges } from "@/components/ui";
 import { OrderForm } from "./order-form";
+import { ProductImage } from "@/components/product-image";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Material details" };
@@ -24,17 +25,12 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="container-bp py-10">
-      <Link href="/marketplace" className="text-sm text-slate-500 hover:text-navy-900">← All materials</Link>
+      <Link href="/marketplace" className="chip !py-1.5">← All materials</Link>
       <div className="mt-4 grid gap-10 lg:grid-cols-2">
         <div>
-          {product.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={product.imageUrl} alt={product.name} className="card aspect-[4/3] w-full object-cover" />
-          ) : (
-            <div className="card flex aspect-[4/3] items-center justify-center bg-navy-50 text-navy-600">
-              {categoryName(product.category)}
-            </div>
-          )}
+          <div className="card group overflow-hidden">
+            <ProductImage src={product.imageUrl} category={product.category} alt={product.name} />
+          </div>
         </div>
         <div>
           <p className="eyebrow">{categoryName(product.category)}</p>

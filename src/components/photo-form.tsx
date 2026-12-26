@@ -53,7 +53,7 @@ export function PhotoInput({ name = "photo", label = "Photo", required }: { name
         accept="image/*"
         capture="environment"
         required={required}
-        className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-navy-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy-900"
+        className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-navy-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy-900"
       />
     </label>
   );

@@ -66,10 +66,10 @@ export function UpdateForm({ projectId, stages }: { projectId: string; stages: {
           name="photo"
           accept="image/*"
           capture="environment"
-          className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-navy-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy-900"
+          className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-navy-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-navy-900"
         />
       </label>
-      <button type="button" onClick={getLocation} className="text-sm font-medium text-leaf-600 hover:underline">
+      <button type="button" onClick={getLocation} className="btn-outline">
         {locStatus === "ok"
           ? "📍 Location added"
           : locStatus === "asking"

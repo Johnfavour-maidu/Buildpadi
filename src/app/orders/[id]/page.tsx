@@ -142,7 +142,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 )}
                 <form action={cancelOrder}>
                   <input type="hidden" name="orderId" value={order.id} />
-                  <button className="w-full text-sm text-slate-500 hover:text-red-600">Cancel order</button>
+                  <button className="btn-quiet w-full ">Cancel order</button>
                 </form>
               </>
             )}
@@ -162,7 +162,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   <SubmitButton className="btn-primary w-full">I received everything — pay the seller</SubmitButton>
                 </form>
                 <details className="text-sm">
-                  <summary className="cursor-pointer text-slate-500 hover:text-red-600">Something wrong? Raise a dispute</summary>
+                  <summary className="btn-quiet cursor-pointer list-none">Something wrong? Raise a dispute</summary>
                   <form action={disputeOrder} className="mt-2 space-y-2">
                     <input type="hidden" name="orderId" value={order.id} />
                     <textarea name="reason" required minLength={5} rows={3} className="input" placeholder="e.g. 20 bags short, 5 broken tiles" />

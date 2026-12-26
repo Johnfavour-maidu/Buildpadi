@@ -31,7 +31,7 @@ export function Estimator({ prices, cities }: { prices: Record<string, Record<st
                   setType(s.type);
                   setArea(s.area);
                 }}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium ${type === s.type && area === s.area ? "bg-navy-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+                className={type === s.type && area === s.area ? "chip-active !px-3 !py-1.5 !text-xs" : "chip !px-3 !py-1.5 !text-xs"}
               >
                 {s.label}
               </button>

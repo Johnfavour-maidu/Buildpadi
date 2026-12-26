@@ -51,7 +51,7 @@ export default async function ProfilePage() {
                   <span className="truncate text-navy-900">{p.title}</span>
                   <form action={deletePortfolioItem}>
                     <input type="hidden" name="id" value={p.id} />
-                    <button className="text-xs text-slate-500 hover:text-red-600">Remove</button>
+                    <button className="btn-quiet ">Remove</button>
                   </form>
                 </li>
               ))}

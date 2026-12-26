@@ -75,7 +75,7 @@ export default async function AdminServicesPage() {
               )}
               <form action={adminCancelService} className="mt-3">
                 <input type="hidden" name="requestId" value={r.id} />
-                <button className="text-xs text-slate-500 hover:text-red-600">Cancel{["paid", "scheduled"].includes(r.status) ? " and refund" : ""}</button>
+                <button className="btn-quiet ">Cancel{["paid", "scheduled"].includes(r.status) ? " and refund" : ""}</button>
               </form>
             </div>
           </div>

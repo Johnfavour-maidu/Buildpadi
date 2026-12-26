@@ -73,7 +73,7 @@ export default async function HandoverPage({ params }: { params: Promise<{ id: s
                             <form action={deleteMaintenance}>
                               <input type="hidden" name="projectId" value={project.id} />
                               <input type="hidden" name="itemId" value={m.id} />
-                              <button className="text-xs text-slate-400 hover:text-red-600" aria-label="Remove">✕</button>
+                              <button className="btn-icon" aria-label="Remove">✕</button>
                             </form>
                           </>
                         )}
@@ -93,7 +93,7 @@ export default async function HandoverPage({ params }: { params: Promise<{ id: s
                       <input type="hidden" name="title" value={s.title} />
                       <input type="hidden" name="everyMonths" value={s.everyMonths} />
                       <input type="hidden" name="trade" value={s.trade} />
-                      <button className="rounded-full bg-slate-100 px-3 py-1.5 text-left text-sm text-slate-700 hover:bg-leaf-50 hover:text-leaf-700">
+                      <button className="chip text-left">
                         + {s.title} <span className="text-xs text-slate-500">(every {s.everyMonths} mo)</span>
                       </button>
                     </form>
@@ -137,7 +137,7 @@ export default async function HandoverPage({ params }: { params: Promise<{ id: s
                                   <form action={deleteRecord}>
                                     <input type="hidden" name="projectId" value={project.id} />
                                     <input type="hidden" name="recordId" value={r.id} />
-                                    <button className="text-slate-400 hover:text-red-600">Remove</button>
+                                    <button className="btn-quiet">Remove</button>
                                   </form>
                                 )}
                               </div>

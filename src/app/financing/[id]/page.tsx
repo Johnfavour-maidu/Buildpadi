@@ -55,7 +55,7 @@ export default async function FinanceAppPage({ params }: { params: Promise<{ id:
           </p>
           <form action={withdrawApplication} className="mt-3">
             <input type="hidden" name="applicationId" value={a.id} />
-            <button className="text-slate-500 hover:text-red-600">Withdraw application</button>
+            <button className="btn-quiet ">Withdraw application</button>
           </form>
         </div>
       )}

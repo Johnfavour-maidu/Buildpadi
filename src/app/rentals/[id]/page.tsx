@@ -146,7 +146,7 @@ export default async function RentalPage({ params }: { params: Promise<{ id: str
             {!isOwner && ["requested", "confirmed"].includes(r.status) && (
               <form action={cancelRental}>
                 <input type="hidden" name="rentalId" value={r.id} />
-                <button className="w-full text-sm text-slate-500 hover:text-red-600">Cancel booking</button>
+                <button className="btn-quiet w-full ">Cancel booking</button>
               </form>
             )}
             {isOwner && r.status === "confirmed" && <p className="text-sm text-slate-600">Waiting for the renter to pay. Don&apos;t hand over before payment shows as held.</p>}
@@ -176,7 +176,7 @@ export default async function RentalPage({ params }: { params: Promise<{ id: str
             {!isOwner && r.status === "returned" && <p className="text-sm text-slate-600">Waiting for the owner to check the equipment. Your deposit is refunded when they confirm.</p>}
             {["paid", "on_hire", "returned"].includes(r.status) && (
               <details className="text-sm">
-                <summary className="cursor-pointer text-slate-500 hover:text-red-600">{isOwner ? "Report damage or a problem" : "Report a problem"}</summary>
+                <summary className="btn-quiet cursor-pointer list-none">{isOwner ? "Report damage or a problem" : "Report a problem"}</summary>
                 <form action={disputeRental} className="mt-2 space-y-2">
                   <input type="hidden" name="rentalId" value={r.id} />
                   <textarea name="reason" required minLength={5} rows={3} className="input" placeholder="What went wrong?" />

@@ -3,16 +3,23 @@ import Link from "next/link";
 import { hasDatabase } from "@/lib/db";
 import { listProducts } from "@/lib/queries";
 import { CITIES, MATERIAL_CATEGORIES, categoryName } from "@/lib/constants";
-import { formatNaira } from "@/lib/format";
-import { CheckIcon, EmptyState, PageHeader, SetupNotice } from "@/components/ui";
+import { CheckIcon, EmptyState, SetupNotice } from "@/components/ui";
+import { CategoryIcon } from "@/components/product-image";
+import { ProductCard } from "@/components/product-card";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Buy building materials" };
 
+const SORTS = [
+  { value: "", label: "Lowest price" },
+  { value: "price-desc", label: "Highest price" },
+  { value: "name", label: "Name (A–Z)" },
+];
+
 export default async function MarketplacePage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; city?: string; q?: string }>;
+  searchParams: Promise<{ category?: string; city?: string; q?: string; sort?: string }>;
 }) {
   const sp = await searchParams;
   if (!hasDatabase()) return <SetupNotice />;
@@ -21,6 +28,8 @@ export default async function MarketplacePage({
     city: sp.city || undefined,
     q: sp.q || undefined,
   });
+  if (sp.sort === "price-desc") items.sort((a, b) => b.priceNaira - a.priceNaira);
+  if (sp.sort === "name") items.sort((a, b) => a.name.localeCompare(b.name));
 
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
@@ -32,90 +41,127 @@ export default async function MarketplacePage({
 
   return (
     <>
-      <PageHeader eyebrow="Materials marketplace" title="Buy building materials">
-        Compare prices from verified suppliers. Your payment is held safely until delivery is confirmed.
-      </PageHeader>
-      <div className="container-bp pt-6">
-        <div className="flex flex-wrap gap-3 text-sm">
-          <Link href="/smart" className="rounded-full bg-leaf-50 px-4 py-2 font-medium text-leaf-700 hover:bg-leaf-100">⚡ Smart materials</Link>
-          <Link href="/group-buys" className="rounded-full bg-navy-50 px-4 py-2 font-medium text-navy-700 hover:bg-navy-100">Group deals</Link>
-          <Link href="/leftovers" className="rounded-full bg-navy-50 px-4 py-2 font-medium text-navy-700 hover:bg-navy-100">Leftover materials</Link>
-        </div>
-      </div>
-      <div className="container-bp grid gap-8 py-8 lg:grid-cols-[220px_1fr]">
-        <aside>
-          <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase">Categories</p>
-          <ul className="mt-3 flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-1 lg:overflow-visible">
-            <li>
-              <Link
-                href={qs({ category: undefined })}
-                className={`block rounded-lg px-3 py-2 text-sm whitespace-nowrap ${!sp.category ? "bg-navy-900 text-white" : "text-slate-700 hover:bg-slate-100"}`}
-              >
-                All materials
-              </Link>
-            </li>
-            {MATERIAL_CATEGORIES.map((c) => (
-              <li key={c.slug}>
-                <Link
-                  href={qs({ category: c.slug })}
-                  className={`block rounded-lg px-3 py-2 text-sm whitespace-nowrap ${sp.category === c.slug ? "bg-navy-900 text-white" : "text-slate-700 hover:bg-slate-100"}`}
-                >
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <div>
-          <form className="flex flex-col gap-3 sm:flex-row">
+      {/* Store banner */}
+      <section className="relative overflow-hidden bg-navy-900 text-white">
+        <div
+          aria-hidden
+          className="anim-drift pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{ backgroundImage: "repeating-linear-gradient(135deg, #fff 0 2px, transparent 2px 28px)" }}
+        />
+        <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-leaf-500/25 blur-3xl" />
+        <div className="container-bp relative py-10 md:py-14">
+          <p className="anim-up eyebrow !text-leaf-500">Materials store</p>
+          <h1 className="anim-up delay-1 mt-2 max-w-2xl text-3xl font-bold md:text-4xl">
+            Everything for your build, from suppliers we&apos;ve checked
+          </h1>
+          <form action="/marketplace" className="anim-up delay-2 mt-6 flex max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-xl shadow-black/20 sm:flex-row sm:rounded-full">
             {sp.category && <input type="hidden" name="category" value={sp.category} />}
-            <input name="q" defaultValue={sp.q} placeholder="Search e.g. Dangote cement, 12mm rod" className="input flex-1" />
-            <select name="city" defaultValue={sp.city ?? ""} className="input sm:w-44" aria-label="City">
+            <input
+              name="q"
+              defaultValue={sp.q}
+              placeholder="Search cement, 12mm rod, roofing sheet…"
+              className="min-w-0 flex-1 rounded-full px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+            />
+            <select
+              name="city"
+              defaultValue={sp.city ?? ""}
+              aria-label="City"
+              className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-700 focus:outline-none sm:w-40"
+            >
               <option value="">All cities</option>
               {CITIES.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
-            <button className="btn-navy">Search</button>
+            <button className="btn-primary">Search</button>
           </form>
+          <ul className="anim-up delay-3 mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-navy-100">
+            {["Verified suppliers", "Money held until delivery", "Delivery to your site", "Compare prices"].map((t) => (
+              <li key={t} className="flex items-center gap-1.5">
+                <span className="text-leaf-500"><CheckIcon /></span> {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Category tiles */}
+      <section className="border-b border-slate-200 bg-slate-50">
+        <div className="container-bp py-6">
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            <Link
+              href={qs({ category: undefined })}
+              className={`group flex w-28 shrink-0 flex-col items-center gap-2 rounded-2xl border p-3 text-center text-xs font-medium transition duration-200 hover:-translate-y-1 hover:shadow-md ${!sp.category ? "border-navy-900 bg-navy-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-leaf-500"}`}
+            >
+              <svg viewBox="0 0 48 48" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+                <rect x="6" y="6" width="15" height="15" rx="3" />
+                <rect x="27" y="6" width="15" height="15" rx="3" />
+                <rect x="6" y="27" width="15" height="15" rx="3" />
+                <rect x="27" y="27" width="15" height="15" rx="3" />
+              </svg>
+              All materials
+            </Link>
+            {MATERIAL_CATEGORIES.map((c) => {
+              const active = sp.category === c.slug;
+              return (
+                <Link
+                  key={c.slug}
+                  href={qs({ category: c.slug })}
+                  className={`group flex w-28 shrink-0 flex-col items-center gap-2 rounded-2xl border p-3 text-center text-xs font-medium transition duration-200 hover:-translate-y-1 hover:shadow-md ${active ? "border-navy-900 bg-navy-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-leaf-500"}`}
+                >
+                  <span className={active ? "text-leaf-500" : "text-navy-600 transition group-hover:text-leaf-600"}>
+                    <CategoryIcon slug={c.slug} className="h-8 w-8 transition duration-300 group-hover:scale-110" />
+                  </span>
+                  {c.name}
+                </Link>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href="/smart" className="chip">⚡ Smart materials</Link>
+            <Link href="/group-buys" className="chip">👥 Group deals</Link>
+            <Link href="/leftovers" className="chip">♻️ Leftover materials</Link>
+            <Link href="/estimator" className="chip">🧮 Cost estimator</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Products */}
+      <section className="bg-white">
+        <div className="container-bp py-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold text-navy-900">
+                {sp.category ? categoryName(sp.category) : sp.q ? `Results for “${sp.q}”` : "All materials"}
+              </h2>
+              <p className="text-sm text-slate-500">
+                {items.length} {items.length === 1 ? "item" : "items"}
+                {sp.city ? ` in ${sp.city}` : ""}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-slate-500">Sort:</span>
+              {SORTS.map((s) => (
+                <Link key={s.value} href={qs({ sort: s.value || undefined })} className={(sp.sort ?? "") === s.value ? "chip-active !py-1.5" : "chip !py-1.5"}>
+                  {s.label}
+                </Link>
+              ))}
+            </div>
+          </div>
 
           {items.length === 0 ? (
             <div className="mt-6">
               <EmptyState title="No materials match your search" action={{ href: "/marketplace", label: "Clear filters" }} />
             </div>
           ) : (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((p) => (
-                <Link key={p.id} href={`/marketplace/${p.id}`} className="card flex flex-col overflow-hidden transition hover:border-leaf-500">
-                  {p.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.imageUrl} alt="" className="aspect-[4/3] w-full object-cover" />
-                  ) : (
-                    <div className="flex aspect-[4/3] items-center justify-center bg-navy-50 px-6 text-center text-sm font-medium text-navy-600">
-                      {categoryName(p.category)}
-                    </div>
-                  )}
-                  <div className="flex flex-1 flex-col p-4">
-                    <p className="font-medium text-navy-900">{p.name}</p>
-                    {p.tested && <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-leaf-50 px-2 py-0.5 text-xs font-medium text-leaf-700"><CheckIcon /> Lab tested</span>}
-                    <p className="mt-1 text-lg font-bold text-navy-900">
-                      {formatNaira(p.priceNaira)} <span className="text-sm font-normal text-slate-500">/ {p.unit}</span>
-                    </p>
-                    <div className="mt-auto flex items-center justify-between pt-3 text-xs text-slate-500">
-                      <span className="flex items-center gap-1 truncate">
-                        {p.supplierVerified && <span className="text-leaf-600"><CheckIcon /></span>}
-                        {p.supplierName}
-                      </span>
-                      <span>{p.city}</span>
-                    </div>
-                  </div>
-                </Link>
+                <ProductCard key={p.id} p={p} />
               ))}
             </div>
           )}
         </div>
-      </div>
+      </section>
     </>
   );
 }

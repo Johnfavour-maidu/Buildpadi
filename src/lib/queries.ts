@@ -154,6 +154,7 @@ export async function listProducts(filters: { category?: string; city?: string; 
       stock: products.stock,
       imageUrl: products.imageUrl,
       tested: products.tested,
+      isSmart: products.isSmart,
       supplierId: products.supplierId,
       supplierName: supplierProfiles.businessName,
       city: supplierProfiles.city,
