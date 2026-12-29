@@ -582,6 +582,26 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Get the app */}
+      <section className="border-b border-slate-200 bg-navy-50">
+        <div className="container-bp flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
+          <div className="flex items-center gap-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/icon-192.png" alt="" className="anim-float h-16 w-16 rounded-2xl border border-slate-200 shadow-md" />
+            <div>
+              <h2 className="text-xl font-bold text-navy-900">Take Buildpadi with you</h2>
+              <p className="mt-1 max-w-xl text-sm text-slate-600">
+                Install the app on your phone to order materials, approve stages and see new site photos the moment
+                they&apos;re posted. It takes a few seconds and uses very little storage.
+              </p>
+            </div>
+          </div>
+          <Link href="/app" className="btn-navy shrink-0 px-6 py-3">
+            Get the app →
+          </Link>
+        </div>
+      </section>
+
       {/* Join CTA */}
       <section className="bg-white py-16">
         <div className="container-bp">

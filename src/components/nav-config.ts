@@ -31,7 +31,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Professionals",
+    label: "Pros",
     href: "/pros",
     matches: ["/pros", "/jobs", "/training"],
     links: [
@@ -41,7 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Plans & projects",
+    label: "Plans",
     href: "/plans",
     matches: ["/plans", "/projects", "/estimator", "/financing"],
     links: [

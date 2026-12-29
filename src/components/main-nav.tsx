@@ -9,7 +9,7 @@ export function MainNav() {
   const pathname = usePathname();
   const current = activeGroup(pathname);
   return (
-    <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
+    <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
       {NAV_GROUPS.map((g) => {
         const active = current?.label === g.label;
         return (
@@ -17,12 +17,9 @@ export function MainNav() {
             <Link
               href={g.href}
               aria-current={active ? "page" : undefined}
-              className={`nav-link flex items-center gap-1 rounded-full px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors ${active ? "nav-link-active text-navy-900" : "text-slate-600 hover:text-navy-900"}`}
+              className={`nav-link flex items-center rounded-full px-3.5 py-2 text-[15px] font-medium whitespace-nowrap transition-colors ${active ? "nav-link-active text-navy-900" : "text-slate-600 hover:text-navy-900"}`}
             >
               {g.label}
-              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 opacity-60 transition group-hover:rotate-180" fill="currentColor" aria-hidden>
-                <path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z" />
-              </svg>
             </Link>
             <div className="invisible absolute top-full left-1/2 z-50 w-72 -translate-x-1/2 translate-y-2 pt-2 opacity-0 transition duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-navy-900/10">

@@ -11,10 +11,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const current = activeGroup(pathname);
   const [expanded, setExpanded] = useState<string | null>(current?.label ?? null);
   return (
-    <div className="flex items-center gap-2 xl:hidden">
-      <Link href="/app" className="btn-navy px-3 py-1.5 text-xs">
-        Get the app
-      </Link>
+    <div className="flex items-center gap-2 lg:hidden">
       <button
         aria-label="Menu"
         aria-expanded={open}
@@ -59,6 +56,9 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
                 </div>
               );
             })}
+            <Link href="/app" onClick={() => setOpen(false)} className="py-3 text-base font-semibold text-navy-900">
+              Get the app
+            </Link>
             <Link href={signedIn ? "/dashboard" : "/login"} onClick={() => setOpen(false)} className="py-3 text-base font-semibold text-navy-900">
               {signedIn ? "My account" : "Log in"}
             </Link>
