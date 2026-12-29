@@ -12,16 +12,13 @@ export async function Header() {
     <>
       <AppBanner />
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="container-bp flex h-16 items-center justify-between gap-6">
-          {/* Logo and menu together on the left */}
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex shrink-0 items-center" aria-label="Buildpadi home">
-              <Image src="/brand/logo-transparent.png" alt="Buildpadi" width={138} height={32} priority />
-            </Link>
-            <MainNav />
-          </div>
-          {/* Account actions on the right: one solid button */}
-          <div className="hidden items-center gap-5 lg:flex">
+        {/* Logo on the left, menu centred, account actions on the right */}
+        <div className="container-bp flex h-16 items-center justify-between gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <Link href="/" className="flex shrink-0 items-center justify-self-start" aria-label="Buildpadi home">
+            <Image src="/brand/logo-transparent.png" alt="Buildpadi" width={138} height={32} priority />
+          </Link>
+          <MainNav />
+          <div className="hidden items-center gap-5 justify-self-end lg:flex">
             {user ? (
               <>
                 <Link href="/dashboard" className="nav-link text-sm font-medium whitespace-nowrap text-navy-900">
@@ -44,7 +41,9 @@ export async function Header() {
               </>
             )}
           </div>
-          <MobileNav signedIn={Boolean(user)} />
+          <div className="lg:hidden">
+            <MobileNav signedIn={Boolean(user)} />
+          </div>
         </div>
       </header>
     </>
