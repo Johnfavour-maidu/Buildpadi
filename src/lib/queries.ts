@@ -1,6 +1,8 @@
 import "server-only";
 import { and, asc, avg, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { db, schema } from "./db";
+import { searchList } from "./search";
+import { categoryName, tradeName } from "./constants";
 
 const { users, proProfiles, supplierProfiles, verifications, reviews, products, pricePoints } =
   schema;
@@ -47,12 +49,8 @@ export async function listPros(filters: {
   verifiedOnly?: boolean;
 }) {
   const conds = [];
-  if (filters.trade) conds.push(eq(proProfiles.trade, filters.trade));
+  if (filters.trade && !filters.q) conds.push(eq(proProfiles.trade, filters.trade));
   if (filters.city) conds.push(eq(proProfiles.city, filters.city));
-  if (filters.q) {
-    const like = `%${filters.q}%`;
-    conds.push(or(ilike(users.name, like), ilike(proProfiles.headline, like)));
-  }
   if (filters.verifiedOnly) {
     conds.push(
       sql`exists (select 1 from ${verifications} v where v.user_id = ${users.id} and v.status = 'verified')`,
@@ -62,21 +60,34 @@ export async function listPros(filters: {
     .select({
       id: users.id,
       name: users.name,
+      isSample: users.isSample,
       trade: proProfiles.trade,
       headline: proProfiles.headline,
+      bio: proProfiles.bio,
       city: proProfiles.city,
       yearsExperience: proProfiles.yearsExperience,
       dayRateNaira: proProfiles.dayRateNaira,
       avatarUrl: proProfiles.avatarUrl,
+      services: proProfiles.services,
+      qualifications: proProfiles.qualifications,
     })
     .from(proProfiles)
     .innerJoin(users, eq(users.id, proProfiles.userId))
     .where(conds.length ? and(...conds) : undefined)
     .orderBy(desc(proProfiles.yearsExperience))
-    .limit(60);
-  const ids = rows.map((r) => r.id);
+    .limit(500);
+  const found = searchList(rows, filters.q, (p) => [
+    { text: p.name, weight: 1 },
+    { text: tradeName(p.trade), weight: 1 },
+    { text: p.services.join(" "), weight: 0.85 },
+    { text: p.headline, weight: 0.7 },
+    { text: p.city, weight: 0.6 },
+    { text: p.qualifications.map((q) => q.title).join(" "), weight: 0.5 },
+    { text: p.bio ?? "", weight: 0.3 },
+  ]);
+  const ids = found.map((r) => r.id);
   const [badges, ratings] = await Promise.all([getBadges(ids), getRatings(ids)]);
-  return rows.map((r) => ({
+  return found.map((r) => ({
     ...r,
     badges: badges.get(r.id) ?? [],
     rating: ratings.get(r.id) ?? { average: 0, count: 0 },
@@ -88,8 +99,11 @@ export async function getPro(id: string) {
     .select({
       id: users.id,
       name: users.name,
+      isSample: users.isSample,
       phone: users.phone,
       trade: proProfiles.trade,
+      qualifications: proProfiles.qualifications,
+      services: proProfiles.services,
       headline: proProfiles.headline,
       bio: proProfiles.bio,
       city: proProfiles.city,
@@ -141,9 +155,9 @@ export async function getReviewsFor(subjectId: string) {
 
 export async function listProducts(filters: { category?: string; city?: string; q?: string }) {
   const conds = [eq(products.active, true)];
-  if (filters.category) conds.push(eq(products.category, filters.category));
+  // When searching, look across every category so "iron rods" still finds steel items.
+  if (filters.category && !filters.q) conds.push(eq(products.category, filters.category));
   if (filters.city) conds.push(eq(supplierProfiles.city, filters.city));
-  if (filters.q) conds.push(ilike(products.name, `%${filters.q}%`));
   const rows = await db()
     .select({
       id: products.id,
@@ -155,6 +169,8 @@ export async function listProducts(filters: { category?: string; city?: string; 
       imageUrl: products.imageUrl,
       tested: products.tested,
       isSmart: products.isSmart,
+      description: products.description,
+      createdAt: products.createdAt,
       supplierId: products.supplierId,
       supplierName: supplierProfiles.businessName,
       city: supplierProfiles.city,
@@ -163,10 +179,24 @@ export async function listProducts(filters: { category?: string; city?: string; 
     .innerJoin(supplierProfiles, eq(supplierProfiles.userId, products.supplierId))
     .where(and(...conds))
     .orderBy(asc(products.priceNaira))
-    .limit(90);
-  const ids = [...new Set(rows.map((r) => r.supplierId))];
-  const badges = await getBadges(ids);
-  return rows.map((r) => ({ ...r, supplierVerified: (badges.get(r.supplierId) ?? []).length > 0 }));
+    .limit(500);
+  const found = searchList(rows, filters.q, (p) => [
+    { text: p.name, weight: 1 },
+    { text: categoryName(p.category), weight: 0.75 },
+    { text: p.supplierName, weight: 0.5 },
+    { text: p.description ?? "", weight: 0.35 },
+  ], (p, words) => {
+    // "bag of cement" should put cement sold by the bag first; whole products before add-ons.
+    const unit = p.unit.toLowerCase().replace(/s$/, "");
+    return (words.has(unit) ? 0.2 : 0) - p.name.length / 2000;
+  });
+  const ids = [...new Set(found.map((r) => r.supplierId))];
+  const [badges, ratings] = await Promise.all([getBadges(ids), getRatings(ids)]);
+  return found.map((r) => ({
+    ...r,
+    supplierVerified: (badges.get(r.supplierId) ?? []).length > 0,
+    supplierRating: ratings.get(r.supplierId) ?? { average: 0, count: 0 },
+  }));
 }
 
 export async function getProduct(id: string) {

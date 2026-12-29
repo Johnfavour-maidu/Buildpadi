@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { resizePhoto } from "@/lib/photos";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
@@ -48,7 +49,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
         <div className="min-w-0">
           {p.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.imageUrl} alt={p.title} className="card aspect-[16/10] w-full object-cover" />
+            <img src={resizePhoto(p.imageUrl, 1400, 875)} alt={p.title} className="card aspect-[16/10] w-full object-cover" />
           ) : (
             <div className="card flex aspect-[16/10] items-center justify-center bg-navy-50 text-navy-600">
               {p.bedrooms}-bedroom {p.floors > 1 ? "duplex" : "bungalow"}

@@ -5,7 +5,9 @@ import { hasDatabase } from "@/lib/db";
 import { getPro } from "@/lib/queries";
 import { tradeName } from "@/lib/constants";
 import { formatDate, formatNaira, whatsappLink } from "@/lib/format";
+import { resizePhoto } from "@/lib/photos";
 import { Avatar, RatingLine, SetupNotice, Stars, VerifiedBadges } from "@/components/ui";
+import { SampleNotice, SampleTag } from "@/components/store";
 
 export const dynamic = "force-dynamic";
 
@@ -29,15 +31,22 @@ export default async function ProPage({ params }: { params: Promise<{ id: string
   const waText = `Hello ${pro.name.split(" ")[0]}, I found you on Buildpadi and I'd like to discuss a project.`;
 
   return (
+    <>
+    {pro.isSample && (
+      <SampleNotice>this is a sample profile shown while Buildpadi is in preview. The person, reviews and qualifications are examples, and work photos are illustrations from Unsplash.</SampleNotice>
+    )}
     <div className="container-bp py-10">
-      <Link href="/pros" className="text-sm text-slate-500 hover:text-navy-900">← All professionals</Link>
+      <Link href="/pros" className="chip !py-1.5">← All professionals</Link>
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           <div className="flex items-start gap-4">
             <Avatar name={pro.name} url={pro.avatarUrl} size={80} />
             <div>
-              <h1 className="text-2xl font-bold text-navy-900">{pro.name}</h1>
+              <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold text-navy-900">
+                {pro.name}
+                {pro.isSample && <SampleTag />}
+              </h1>
               <p className="text-slate-600">
                 {tradeName(pro.trade)} · {pro.city} · {pro.yearsExperience} years experience
               </p>
@@ -47,6 +56,41 @@ export default async function ProPage({ params }: { params: Promise<{ id: string
 
           <p className="mt-6 text-lg text-navy-900">{pro.headline}</p>
           {pro.bio && <p className="mt-3 leading-relaxed whitespace-pre-line text-slate-600">{pro.bio}</p>}
+
+          {pro.services.length > 0 && (
+            <section className="mt-8">
+              <h2 className="font-semibold text-navy-900">Services</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {pro.services.map((s) => (
+                  <span key={s} className="rounded-full border border-leaf-100 bg-leaf-50 px-3 py-1 text-sm font-medium text-leaf-700">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="mt-8">
+            <h2 className="font-semibold text-navy-900">Qualifications</h2>
+            {pro.qualifications.length === 0 ? (
+              <p className="mt-2 text-sm text-slate-500">No qualifications added yet.</p>
+            ) : (
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                {pro.qualifications.map((q, i) => (
+                  <li key={i} className="card flex gap-3 p-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-50 text-lg">🎓</span>
+                    <div className="min-w-0">
+                      <p className="font-medium text-navy-900">{q.title}</p>
+                      <p className="text-sm text-slate-500">
+                        {q.issuer}
+                        {q.year ? ` · ${q.year}` : ""}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           <section className="mt-8">
             <h2 className="font-semibold text-navy-900">What Buildpadi has checked</h2>
@@ -60,10 +104,22 @@ export default async function ProPage({ params }: { params: Promise<{ id: string
             ) : (
               <div className="mt-3 grid gap-4 sm:grid-cols-2">
                 {pro.portfolio.map((item) => (
-                  <div key={item.id} className="card overflow-hidden">
+                  <div key={item.id} className="card group overflow-hidden">
                     {item.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.imageUrl} alt={item.title} className="aspect-[4/3] w-full object-cover" />
+                      <div className="relative aspect-[4/3] overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={resizePhoto(item.imageUrl, 720, 540)}
+                          alt={item.title}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                        {pro.isSample && (
+                          <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                            Illustration
+                          </span>
+                        )}
+                      </div>
                     ) : (
                       <div className="flex aspect-[4/3] items-center justify-center bg-navy-50 text-sm text-navy-600">
                         {item.title}
@@ -89,7 +145,10 @@ export default async function ProPage({ params }: { params: Promise<{ id: string
                 {pro.reviews.map((r) => (
                   <li key={r.id} className="card p-4">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-navy-900">{r.reviewerName}</span>
+                      <span className="flex items-center gap-2 font-medium text-navy-900">
+                        {r.reviewerName}
+                        {pro.isSample && <SampleTag />}
+                      </span>
                       <span className="text-xs text-slate-500">{formatDate(r.createdAt)}</span>
                     </div>
                     <Stars rating={r.rating} />
@@ -131,5 +190,6 @@ export default async function ProPage({ params }: { params: Promise<{ id: string
         </aside>
       </div>
     </div>
+    </>
   );
 }

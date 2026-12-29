@@ -74,7 +74,13 @@ export function Footer() {
         ))}
       </div>
       <div className="border-t border-navy-800">
-        <p className="container-bp py-5 text-xs text-navy-200">© {new Date().getFullYear()} Buildpadi. Built in Nigeria.</p>
+        <div className="container-bp flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-navy-200">
+          <p>© {new Date().getFullYear()} Buildpadi. Built in Nigeria.</p>
+          <div className="flex gap-4">
+            <Link href="/app" className="hover:text-white">Get the app</Link>
+            <Link href="/photo-credits" className="hover:text-white">Photo credits</Link>
+          </div>
+        </div>
       </div>
     </footer>
   );

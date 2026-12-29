@@ -1,5 +1,6 @@
 import { categoryName } from "@/lib/constants";
 import { CATEGORY_PHOTOS } from "@/lib/product-photos";
+import { resizePhoto } from "@/lib/photos";
 
 /** Simple line icons for each material category (used when a listing has no photo). */
 export function CategoryIcon({ slug, className = "h-10 w-10" }: { slug: string; className?: string }) {
@@ -124,13 +125,17 @@ export function ProductImage({
   category,
   alt,
   className = "aspect-[4/3]",
+  width = 640,
 }: {
   src?: string | null;
   category: string;
   alt: string;
   className?: string;
+  /** Pixel width to request from the photo service. */
+  width?: number;
 }) {
-  const photo = src || CATEGORY_PHOTOS[category];
+  const raw = src || CATEGORY_PHOTOS[category];
+  const photo = raw ? resizePhoto(raw, width, Math.round((width * 3) / 4)) : null;
   return (
     <div className={`relative overflow-hidden bg-slate-50 ${className}`}>
       {photo ? (

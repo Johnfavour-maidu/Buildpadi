@@ -89,3 +89,27 @@ UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 ```
 
 Admins see `/admin`, where they approve verification requests and see disputes.
+
+## Database setup on deploy
+
+`npm run build` first runs `scripts/db-setup.mjs`, which:
+
+1. applies any migrations in `drizzle/` that haven't run yet (tracked in the `_bp_migrations` table), and
+2. if the database has **no users at all**, fills it with sample data from `scripts/seed.mjs`
+   (100 materials, 50 machines, 50 professionals, 25 house plans, suppliers, prices, courses, deals and jobs).
+
+Sample accounts have `is_sample = true`, use `@sample.buildpadi.ng` emails, can't log in, and are labelled
+"Sample" in the app. To go live, delete them: `DELETE FROM users WHERE is_sample;` (related rows go with them
+where foreign keys cascade; clear products, equipment, plans and reviews for those users first if needed).
+
+Local testing against a plain Postgres also works: point `DATABASE_URL` at `postgresql://…@localhost…`.
+
+## Photos
+
+Sample photos come from Unsplash (Unsplash License) and are listed with credits in
+`src/lib/photo-library.json` and on `/photo-credits`.
+
+## Support WhatsApp button
+
+Set `NEXT_PUBLIC_SUPPORT_WHATSAPP` (e.g. `2348012345678`) in Vercel to show the floating
+"Chat with us" button and the WhatsApp link in the homepage FAQ.

@@ -2,62 +2,70 @@
 
 import { useState } from "react";
 import Link from "next/link";
-
-const LINKS = [
-  { href: "/marketplace", label: "Materials" },
-  { href: "/group-buys", label: "Group deals" },
-  { href: "/leftovers", label: "Leftover materials" },
-  { href: "/smart", label: "Smart materials" },
-  { href: "/plans", label: "House plans" },
-  { href: "/equipment", label: "Rent equipment" },
-  { href: "/pros", label: "Find pros" },
-  { href: "/jobs", label: "Jobs & bids" },
-  { href: "/services", label: "Services" },
-  { href: "/estimator", label: "Cost estimator" },
-  { href: "/prices", label: "Price tracker" },
-  { href: "/abroad", label: "Build from abroad" },
-  { href: "/financing", label: "Pay later & financing" },
-  { href: "/training", label: "Training & badges" },
-  { href: "/projects", label: "My projects" },
-  { href: "/dashboard", label: "My account" },
-];
+import { usePathname } from "next/navigation";
+import { NAV_GROUPS, activeGroup } from "./nav-config";
 
 export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const current = activeGroup(pathname);
+  const [expanded, setExpanded] = useState<string | null>(current?.label ?? null);
   return (
-    <div className="xl:hidden">
+    <div className="flex items-center gap-2 xl:hidden">
+      <Link href="/app" className="btn-navy px-3 py-1.5 text-xs">
+        Get the app
+      </Link>
       <button
         aria-label="Menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="rounded-lg p-2 text-navy-900 hover:bg-slate-100"
+        className="rounded-full p-2 text-navy-900 transition hover:bg-slate-100 active:scale-90"
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
         </svg>
       </button>
       {open && (
-        <div className="absolute inset-x-0 top-16 border-b border-slate-200 bg-white shadow-lg">
+        <div className="anim-down absolute inset-x-0 top-16 border-b border-slate-200 bg-white shadow-lg">
           <nav className="container-bp flex max-h-[calc(100vh-4rem)] flex-col overflow-y-auto py-3">
-            {LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                className="py-2.5 text-base font-medium text-navy-900"
-              >
-                {l.label}
-              </Link>
-            ))}
+            {NAV_GROUPS.map((g) => {
+              const active = current?.label === g.label;
+              const isOpen = expanded === g.label;
+              return (
+                <div key={g.label} className="border-b border-slate-100 last:border-0">
+                  <button
+                    onClick={() => setExpanded(isOpen ? null : g.label)}
+                    className="flex w-full items-center justify-between py-3 text-left text-base font-semibold text-navy-900"
+                  >
+                    <span className={active ? "underline decoration-leaf-500 decoration-[3px] underline-offset-8" : ""}>{g.label}</span>
+                    <svg viewBox="0 0 20 20" className={`h-4 w-4 transition ${isOpen ? "rotate-180" : ""}`} fill="currentColor" aria-hidden>
+                      <path d="M5.3 7.3a1 1 0 011.4 0L10 10.6l3.3-3.3a1 1 0 111.4 1.4l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 010-1.4z" />
+                    </svg>
+                  </button>
+                  {isOpen && (
+                    <div className="mb-2 grid gap-1">
+                      {g.links.map((l) => (
+                        <Link
+                          key={l.href}
+                          href={l.href}
+                          onClick={() => setOpen(false)}
+                          className={`rounded-xl px-3 py-2 text-sm ${pathname === l.href ? "bg-leaf-50 font-semibold text-leaf-700" : "text-slate-700"}`}
+                        >
+                          {l.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            <Link href={signedIn ? "/dashboard" : "/login"} onClick={() => setOpen(false)} className="py-3 text-base font-semibold text-navy-900">
+              {signedIn ? "My account" : "Log in"}
+            </Link>
             {!signedIn && (
-              <div className="mt-2 flex gap-3 pb-2">
-                <Link href="/login" onClick={() => setOpen(false)} className="btn-outline flex-1">
-                  Log in
-                </Link>
-                <Link href="/signup" onClick={() => setOpen(false)} className="btn-primary flex-1">
-                  Join free
-                </Link>
-              </div>
+              <Link href="/signup" onClick={() => setOpen(false)} className="btn-primary mt-1 mb-2">
+                Join free
+              </Link>
             )}
           </nav>
         </div>

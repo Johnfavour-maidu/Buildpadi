@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { resizePhoto } from "@/lib/photos";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq, gte, inArray } from "drizzle-orm";
@@ -44,7 +45,7 @@ export default async function EquipmentDetail({ params }: { params: Promise<{ id
         <div>
           {e.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={e.imageUrl} alt={e.name} className="card aspect-[4/3] w-full object-cover" />
+            <img src={resizePhoto(e.imageUrl, 1100, 825)} alt={e.name} className="card aspect-[4/3] w-full object-cover" />
           ) : (
             <div className="card flex aspect-[4/3] items-center justify-center bg-navy-50 text-navy-600">{equipmentCategoryName(e.category)}</div>
           )}

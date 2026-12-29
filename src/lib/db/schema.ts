@@ -4,6 +4,7 @@ import {
   uuid,
   text,
   integer,
+  jsonb,
   timestamp,
   date,
   boolean,
@@ -66,6 +67,8 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: roleEnum("role").notNull().default("client"),
   city: text("city"),
+  /** Sample account shown while the platform is in preview. Labelled as a sample wherever it appears. */
+  isSample: boolean("is_sample").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -97,7 +100,13 @@ export const proProfiles = pgTable("pro_profiles", {
   dayRateNaira: integer("day_rate_naira"),
   whatsapp: text("whatsapp"),
   avatarUrl: text("avatar_url"),
+  /** Degrees, certificates, memberships and trade tests, e.g. { title, issuer, year }. */
+  qualifications: jsonb("qualifications").$type<Qualification[]>().notNull().default([]),
+  /** Short list of services offered, e.g. ["Duplex construction", "Renovation"]. */
+  services: jsonb("services").$type<string[]>().notNull().default([]),
 });
+
+export type Qualification = { title: string; issuer: string; year?: number };
 
 export const portfolioItems = pgTable("portfolio_items", {
   id: uuid("id").primaryKey().defaultRandom(),

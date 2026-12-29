@@ -29,7 +29,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       <div className="mt-4 grid gap-10 lg:grid-cols-2">
         <div>
           <div className="card group overflow-hidden">
-            <ProductImage src={product.imageUrl} category={product.category} alt={product.name} />
+            <ProductImage src={product.imageUrl} category={product.category} alt={product.name} width={1100} />
           </div>
         </div>
         <div>

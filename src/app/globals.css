@@ -102,6 +102,8 @@ a.card:hover {
 /* One-off entrance animations, with optional delays */
 .anim-up { animation: bp-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .anim-in { animation: bp-fade-in 0.9s ease-out both; }
+@keyframes bp-slide-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.anim-down { animation: bp-slide-down 0.25s ease-out both; }
 .anim-float { animation: bp-float 6s ease-in-out infinite; }
 .anim-pulse-dot { animation: bp-pulse-dot 2s ease-in-out infinite; }
 .anim-drift { animation: bp-drift 6s linear infinite; }
@@ -145,6 +147,10 @@ a.card.reveal.reveal-in:hover { transform: translateY(-4px); }
   transition: transform 0.25s ease-out;
 }
 .nav-link:hover::after { transform: scaleX(1); }
+/* Inside the pill-shaped menu items the underline sits a little higher */
+nav .nav-link::after { left: 12px; right: 12px; bottom: 2px; }
+/* The section you are on stays underlined */
+.nav-link-active::after { transform: scaleX(1); height: 3px; }
 
 /* ---------- Animated hero ---------- */
 @keyframes bp-glow { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }

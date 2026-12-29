@@ -5,10 +5,18 @@ import Link from "next/link";
 import { estimate, TYPICAL_SIZES, type BuildingType } from "@/lib/estimator";
 import { formatNaira } from "@/lib/format";
 
-export function Estimator({ prices, cities }: { prices: Record<string, Record<string, number>>; cities: string[] }) {
-  const [city, setCity] = useState(cities[0]);
-  const [type, setType] = useState<BuildingType>("bungalow");
-  const [area, setArea] = useState(130);
+export function Estimator({
+  prices,
+  cities,
+  initial = {},
+}: {
+  prices: Record<string, Record<string, number>>;
+  cities: string[];
+  initial?: { city?: string; type?: BuildingType; area?: number };
+}) {
+  const [city, setCity] = useState(initial.city && cities.includes(initial.city) ? initial.city : cities[0]);
+  const [type, setType] = useState<BuildingType>(initial.type ?? "bungalow");
+  const [area, setArea] = useState(initial.area ?? 130);
   const [labour, setLabour] = useState(30);
   const [contingency, setContingency] = useState(10);
 
