@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import { neon } from "@neondatabase/serverless";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+// Same connection the app uses at runtime.
+const url = process.env.DATABASE_URL;
 
 if (!url) {
   console.log("[db-setup] No DATABASE_URL set, skipping database setup.");
